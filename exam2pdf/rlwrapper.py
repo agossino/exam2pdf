@@ -10,6 +10,8 @@ from reportlab.platypus import (
     ListItem,
     Spacer,
     KeepTogether,
+    Table,
+    Flowable
 )
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
@@ -64,9 +66,12 @@ class PDFDoc:
         self._space_text_image: int = 10
         self._space_after_item = 20
         self._text_separator: str = """<unichar name="Horizontal ellipsis"/>"""
-        self._1st_page_header_text = kwargs.get("page_heading", "header text")
-        self._later_pages_header_text = kwargs.get("page_heading", " ")
-        self._footer_text = kwargs.get("page_footer", " ")
+        # self._1st_page_header_text = kwargs.get("page_heading", "header text")
+        # self._later_pages_header_text = kwargs.get("page_heading", " ")
+        # self._footer_text = kwargs.get("page_footer", " ")
+        self._1st_page_header_text = "intestazione della prima pagina self._1st_page_header_text"
+        self._later_pages_header_text = "intestazione pagine successive self._later_pages_header_text"
+        self._footer_text = "peè di pagina self._footer_text"
         self._author = kwargs.get("author", "")
         self._title = kwargs.get("title", "")
         self._subject = kwargs.get("subject", "")
@@ -76,17 +81,28 @@ class PDFDoc:
         self._sub_item_style = kwargs.get(
             "sub_item_style", {"leftIndent": 5, "fontName": "Helvetica"}
         )
+        self._doc_template = SimpleDocTemplate(
+            self._file_name,
+            pagesize=A4,
+            allowSplitting=1,
+            author=self._author,
+            title=self._title,
+            subject=self._subject,
+        )
 
     @property
     def separator(self):
         """question_set separator.
         """
-        style = Style()
-        return ListFlowable(
-            [Paragraph(self._text_separator, style.title)],
-            bulletType="bullet",
-            start="",
-        )
+        x0 = self._doc_template.width / 4
+        x1 = self._doc_template.width * 3 / 4
+        return XLine(x0, 0, x1, 0, dash=(3,1))
+        # style = Style()
+        # return ListFlowable(
+        #     [Paragraph(self._text_separator, style.title)],
+        #     bulletType="bullet",
+        #     start="",
+        # )
 
     def _build_in_progress_item(self):
         """Extend _doc with a list of two ListFlowable: an item container with
@@ -130,19 +146,28 @@ class PDFDoc:
     def build(self):
         """Save _doc in a file.
         """
+        style = Style()
         if len(self._in_progress_item) != 0:
             self._build_in_progress_item()
+        data = [['00', '01', '02', '03', '04'],
+         ['10', '11', '12', '13', '14'],
+         ['20', '21', '22', '23', '24'],
+         ['30', '31', '32', '33', '34']]
+        t = Table(data)
+        self._doc.append(Paragraph("questa è una tabella: ", style._style_sheet["Title"]))
+        self._doc.append(t)
+        self._doc.append(Paragraph("questa è una tabella: ", style._style_sheet["Heading4"]))
 
-        doc = SimpleDocTemplate(
-            self._file_name,
-            pagesize=A4,
-            allowSplitting=1,
-            author=self._author,
-            title=self._title,
-            subject=self._subject,
-        )
+        # doc = SimpleDocTemplate(
+        #     self._file_name,
+        #     pagesize=A4,
+        #     allowSplitting=1,
+        #     author=self._author,
+        #     title=self._title,
+        #     subject=self._subject,
+        # )
 
-        doc.build(
+        self._doc_template.build(
             self._doc,
             onFirstPage=self._first_page_head,
             onLaterPages=self._later_page_head,
@@ -185,10 +210,27 @@ class PDFDoc:
             doc.height + doc.bottomMargin + doc.topMargin / 2 - height,
         )
 
+        text = "intestazione di destra"
+        r_header = Paragraph(text, style.normal)
+        width, height = r_header.wrap(doc.width, doc.topMargin)
+        r_header.drawOn(
+            actual_canvas,
+            doc.leftMargin + doc.width - len(text) - doc.rightMargin,
+            doc.height + doc.bottomMargin + doc.topMargin / 2 - height,
+        )
+
+        y = doc.height + doc.bottomMargin
+
+        actual_canvas.line(doc.leftMargin, y, doc.leftMargin + doc.width, y)
+
         # Footer
         footer = Paragraph(self._footer_text, style.normal)
         width, height = footer.wrap(doc.width, doc.bottomMargin)
         footer.drawOn(actual_canvas, doc.leftMargin, height)
+
+        y = doc.bottomMargin
+
+        actual_canvas.line(doc.leftMargin, y, doc.leftMargin + doc.width, y)
 
         # Release the canvas
         actual_canvas.restoreState()
@@ -220,3 +262,24 @@ class NumberedCanvas(canvas.Canvas):
         self.drawCentredString(
             w / 2, 20 * mm, self._text % (self._pageNumber, page_count)
         )
+
+
+class XLine(Flowable):
+    def __init__(self, x0, y0, x1, y1, thickness = None, dash=None):
+        super().__init__()
+        self.x0 = x0
+        self.y0 = y0
+        self.x1 = x1
+        self.y1 = y1
+        self.thickness = thickness
+        self.dash = dash
+
+    def __repr__(self):
+        return "XLine(w=%s, h=%s)" % (self.x1, self.y1)
+
+    def draw(self):
+        if self.thickness:
+            self.canv.setLineWidth(self.thickness)
+        if self.dash:
+            self.canv.setDash(self.dash)
+        self.canv.line(self.x0, self.y0, self.x1, self.y1)
