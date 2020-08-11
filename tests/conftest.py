@@ -47,6 +47,8 @@ def tmp_folders(tmp_path):
 
 @pytest.fixture
 def dummy_exam_questions_without_img(tmp_path, tmp_folders, dummy_exam):
+    """Only answers images are saved
+    """
     image_folder, image_tmp_folder = tmp_folders
 
     for file in (image_folder / "t1.jpg", image_folder / "t2.png"):
@@ -207,17 +209,17 @@ def have_a_look(tmp_path, mix_dummy_exam):
     random.seed()
 
     exam_file_path = tmp_path / "Exam"
-    correction_file_path = tmp_path / "Correction"
+    checker_file_path = tmp_path / "Checker"
     ex = mix_dummy_exam
     ex.add_path_parent(image_tmp_folder)
-    ex.print(exam_file_path,
-             correction_file_name=correction_file_path,
+    ex.print_exam(exam_file_path,
              heading="Not shuffled exam",
              top_item_style={"fontName": "Times-Italic", "fontSize": 16},
              sub_item_style={"fontName": "Courier", "fontSize": 14})
+    ex.print_checker(checker_file_path)
 
     subprocess.Popen(["evince", str(exam_file_path)])
-    subprocess.Popen(["evince", str(correction_file_path)])
+    subprocess.Popen(["evince", str(checker_file_path)])
 
     yield
 

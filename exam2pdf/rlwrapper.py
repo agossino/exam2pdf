@@ -54,19 +54,28 @@ def get_std_aspect_image(file_name: Path, width: int = 50 * mm) -> Image:
 class PDFDoc:
     """PDF Document builder. Mainly designed for ordered/unordered lists."""
 
-    def __init__(self, output_file: Path, **kwargs):
+    def __init__(
+        self,
+        output_file: Path,
+        first_page_header: str,
+        later_page_header: str,
+        page_footer: str,
+        top_item_bullet_type: str,
+        sub_item_bullet_type: str,
+        **kwargs
+    ):
         self._file_name: str = str(output_file)
+        self._1st_page_header_text = first_page_header
+        self._later_pages_header_text = later_page_header
+        self._footer_text = page_footer
+        self._top_item_bullet_type: str = top_item_bullet_type
+        self._sub_item_bullet_type: str = sub_item_bullet_type
         self._doc: List[ListFlowable, ...] = []
         self._in_progress_item: List[Union[ListFlowable, ListItem]] = []
         self._top_item_start: int = 1
-        self._top_item_bullet_type: str = kwargs.get("top_item_bullet_type", "1")
-        self._sub_item_bullet_type: str = kwargs.get("sub_item_bullet_type", "A")
         self._space_text_image: int = 10
         self._space_after_item = 20
         self._text_separator: str = """<unichar name="Horizontal ellipsis"/>"""
-        self._1st_page_header_text = kwargs.get("page_heading", "header text")
-        self._later_pages_header_text = kwargs.get("page_heading", " ")
-        self._footer_text = kwargs.get("page_footer", " ")
         self._author = kwargs.get("author", "")
         self._title = kwargs.get("title", "")
         self._subject = kwargs.get("subject", "")
