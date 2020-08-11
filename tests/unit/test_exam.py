@@ -550,11 +550,15 @@ def test_copy_exam_shuffle_questions(dummy_exam):
     assert tuple(question.text for question in ex.questions) == ex_questions
 
 
+# TODO is the right behaviour print an empty pdf?
 def test_print_exam(tmp_path):
+    """GIVEN an empty Exam instance
+    WHEN print_exam is called
+    THEN an empty pdf file is saved"""
     pdf_magic_no = b"PDF"
     file_path = tmp_path / "Exam"
     ex = exam2pdf.Exam()
-    ex.print(file_path)
+    ex.print_exam(file_path)
 
     try:
         data = file_path.read_bytes()
@@ -565,10 +569,13 @@ def test_print_exam(tmp_path):
 
 
 def test_print_one_exam(tmp_path, dummy_exam_with_img):
+    """GIVEN an Exam instance with images
+    WHEN print_exam is called
+    THEN a pdf file is saved"""
     pdf_magic_no = b"PDF"
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_with_img
-    ex.print(file_path)
+    ex.print_exam(file_path)
 
     try:
         data = file_path.read_bytes()
@@ -579,34 +586,88 @@ def test_print_one_exam(tmp_path, dummy_exam_with_img):
 
 
 def test_print_exam_without_img_questions(tmp_path, dummy_exam_questions_without_img):
-    """GIVEN an Exam which questions images are not found
+    """GIVEN an Exam which question images are not found
+    WHER print_exam is called
     THEN Exception is risen
     """
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_questions_without_img
     with pytest.raises(Exam2pdfException):
-        ex.print(file_path)
+        ex.print_exam(file_path)
 
 
 def test_print_exam_without_img_answers(tmp_path, dummy_exam_answers_without_img):
-    """GIVEN an Exam which answers images are not found
+    """GIVEN an Exam which answer images are not found
+    WHEN print_exam is called
     THEN Exception is risen
     """
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_answers_without_img
     with pytest.raises(Exam2pdfException):
-        ex.print(file_path)
+        ex.print_exam(file_path)
 
 
-def test_print_without_permission(tmp_path, no_write_permission_dir):
+def test_print_exam_without_permission(tmp_path, no_write_permission_dir):
     """GIVEN an Exam
     WHEN user has no permission to write in the directory
+    AND print_exam is called
     THEN Exception is risen
     """
-    file_path = Path("exam.pdf")
+    file_path = no_write_permission_dir / "exam.pdf"
     ex = exam2pdf.Exam()
     with pytest.raises(Exam2pdfException):
-        ex.print(file_path, destination=no_write_permission_dir)
+        ex.print_exam(file_path)
+
+
+def test_print_checker_before_exam(tmp_path, dummy_exam_with_img):
+    """GIVEN an Exam
+    WHEN print_checker is called before any print_exam call
+    THEN Exception is risen
+    """
+    file_path = tmp_path / "Checker.pdf"
+    ex = dummy_exam_with_img
+
+    with pytest.raises(Exam2pdfException):
+        ex.print_checker(file_path)
+
+
+def test_print_checker_2calls(tmp_path, dummy_exam_with_img):
+    """GIVEN an Exam instance with images
+    WHEN print_exam is first called, then print_checker
+    THEN a checker pdf file is saved"""
+    pdf_magic_no = b"PDF"
+    exam_file_path = tmp_path / "Exam.pdf"
+    checker_file_path = tmp_path / "Checker.pdf"
+    ex = dummy_exam_with_img
+    ex.print_exam(exam_file_path)
+    ex.print_checker(checker_file_path)
+
+    try:
+        data = checker_file_path.read_bytes()
+    except FileNotFoundError:
+        assert False, "File not found"
+
+    assert data.find(pdf_magic_no) == 1
+
+
+def test_print_checker_1call(tmp_path, dummy_exam_with_img):
+    """GIVEN an Exam instance with images
+    WHEN print is called
+    THEN exam and checker pdf file are saved"""
+    pdf_magic_no = b"PDF"
+    exam_file_path = tmp_path / "Exam.pdf"
+    checker_file_path = tmp_path / "Checker.pdf"
+    ex = dummy_exam_with_img
+    ex.print(exam_file_path, checker_file_path)
+
+    try:
+        exam_data = exam_file_path.read_bytes()
+        checker_data = checker_file_path.read_bytes()
+    except FileNotFoundError:
+        assert False, "File not found"
+
+    assert exam_data.find(pdf_magic_no) == 1
+    assert checker_data.find(pdf_magic_no) == 1
 
 
 def test_print_two_exams(tmp_path, dummy_exam_with_img):
@@ -614,7 +675,7 @@ def test_print_two_exams(tmp_path, dummy_exam_with_img):
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_with_img
     n_copies = 2
-    ex.print(file_path, n_copies=n_copies)
+    ex.print_exam(file_path, n_copies=n_copies)
 
     for num in range(1, n_copies + 1):
         out_file = tmp_path / f"{file_path.stem}_{num}_{n_copies}{file_path.suffix}"
@@ -635,7 +696,7 @@ def test_print_top_item_style(tmp_path, dummy_exam_with_img):
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_with_img
     top_item_style = {"top_item_style": {"fontName": "Helvetica", "fontSize": 14}}
-    ex.print(file_path, **top_item_style)
+    ex.print_exam(file_path, **top_item_style)
 
     try:
         data = file_path.read_bytes()
@@ -643,38 +704,6 @@ def test_print_top_item_style(tmp_path, dummy_exam_with_img):
         assert False, "File not found"
 
     assert data.find(pdf_magic_no) == 1
-
-
-def test_print_correction_no_questions(tmp_path):
-    pdf_magic_no = b"PDF"
-    exam_file_path = tmp_path / "Exam"
-    correction_file_path = tmp_path / "Correction"
-    ex = exam2pdf.Exam()
-    ex.print(exam_file_path, correction_file_name=correction_file_path)
-
-    try:
-        correction_data = correction_file_path.read_bytes()
-    except FileNotFoundError:
-        assert False, "Correction file not found"
-
-    assert correction_data.find(pdf_magic_no) == 1
-
-
-def test_print_correction(tmp_path):
-    pdf_magic_no = b"PDF"
-    exam_file_path = tmp_path / "Exam"
-    correction_file_path = tmp_path / "Correction"
-    q1 = exam2pdf.Question("q1 text", "")
-    q1.answers = (exam2pdf.Answer("a1 text"), exam2pdf.Answer("a2 text"))
-    ex = exam2pdf.Exam(q1)
-    ex.print(exam_file_path, correction_file_name=correction_file_path)
-
-    try:
-        correction_data = correction_file_path.read_bytes()
-    except FileNotFoundError:
-        assert False, "Correction file not found"
-
-    assert correction_data.find(pdf_magic_no) == 1
 
 
 @pytest.mark.interactive
@@ -692,7 +721,7 @@ def test_serialize_empty():
     serial = SerializeExam(ex)
 
     assert list(serial.assignment()) == []
-    assert list(serial.correction()) == []
+    assert list(serial.checker()) == []
 
 
 def test_serialize_assignment(dummy_exam):
@@ -818,7 +847,7 @@ def test_serialize_correction_one_copy(dummy_exam):
     serial = SerializeExam(ex)
     for _1 in serial.assignment():
         pass
-    correction = serial.correction()
+    correction = serial.checker()
 
     item = next(correction)
     assert item.item_level == ItemLevel.top
@@ -835,6 +864,6 @@ def test_serialize_correction_n_copies(dummy_exam):
         for _ in serial.assignment():
             pass
 
-    for item in serial.correction():
+    for item in serial.checker():
         if item.item_level == ItemLevel.top:
             assert f"{expected_num_sequence.pop()}/{n_copies}" in item.text
