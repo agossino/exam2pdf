@@ -24,6 +24,7 @@ class Exam:
         self._question_type_key: str = "Question type"
         list(map(self.add_question, args))
         self._attribute_selector: Tuple[str, ...] = ()
+        self._questions_serialized: Optional[SerializeExam] = None
 
     @property
     def questions(self) -> Tuple[Question, ...]:
@@ -112,28 +113,45 @@ class Exam:
         new_exam = Exam(*questions)
         return new_exam
 
-    def print(
+    def print_exam(
         self,
         exam_file_name: Path,
-        correction_file_name: Optional[Path] = None,
-        answers_shuffle: bool = False,
-        questions_shuffle: bool = False,
-        destination: Path = Path(),
-        n_copies: int = 1,
+        shuffle_answers: bool = True,
+        shuffle_questions: bool = False,
+        show_up: Tuple[str, ...] = ("subject", "text"),
         heading: str = "",
-        footer: str = "",
+        footer: str = str,
+        n_copies: int = 1,
+        bullet_type: Tuple[str, str] = ("1", "A"),
         **kwargs,
     ) -> None:
-        """Print in PDF all the questions and correction
+        """Save the Exam in pdf
+
+        Exam is saved in a pdf file with the given path name. Extra arguments
+        will be passed to RLInterface (ReportLab).
+
+        Args:
+            exam_file_name: path name of the pdf file, where Exam
+              will be saved.
+            shuffle_answers: if True, answers in pdf file will be shuffled.
+            shuffle_questions: if True, questions in pdf file will be shuffled.
+            show_up: set which field will be showed up in the questions.
+            heading: text used as heading in pdf file; if not set, file name will be used as heading.
+              If more then one copy is saved, a copy identifier is appended to the heading.
+            footer: text used as footer in pdf file.
+            n_copies: number of pdf files saved; if applicable, shuffled will be done per file.
+              If more then one copy is requested, a copy identifier will be appended to file name.
+            bullet_type: set the top item and sub item bullet type (two items are expected).
+
+        Return:
+            None
+
         """
-        questions_serialized = SerializeExam(
-            self,
-            shuffle_item=questions_shuffle,
-            shuffle_sub=answers_shuffle,
-            to_be_shown=("subject", "text"),
+        self._questions_serialized = SerializeExam(
+            self, shuffle_answers, shuffle_questions, show_up
         )
 
-        self._check_io(destination)
+        self._check_io(exam_file_name.parent)
 
         heading = exam_file_name.name if heading == "" else heading
 
@@ -143,15 +161,17 @@ class Exam:
                     exam_file_name.parent
                     / f"{exam_file_name.stem}_{number}_{n_copies}{exam_file_name.suffix}"
                 )
+                heading = f"{heading} {number}/{n_copies}"
             else:
                 file_name = exam_file_name
 
             interface = RLInterface(
-                questions_serialized.assignment(),
+                self._questions_serialized.assignment(),
                 file_name,
-                destination=destination,
-                heading=f"{heading} {number}/{n_copies}",
-                footer=footer,
+                heading,
+                footer,
+                bullet_type[0],
+                bullet_type[1],
                 **kwargs,
             )
             try:
@@ -160,21 +180,59 @@ class Exam:
                 message = _("Error in building ReportLab interface")
                 raise Exam2pdfException(message)
 
-        if correction_file_name is not None:
+    def print_checker(
+        self,
+        checker_file_name: Path,
+        heading: str = "",
+        footer: str = "",
+        bullet_type: Tuple[str, str] = ("A", "1"),
+    ) -> None:
+        """Save checker file in pdf
+
+        Exam checker is saved in a pdf file with the given path name. Checker saved is relative to
+        the last exam printed: last Exam.print_exam call.
+
+        Args:
+            checker_file_name: path name of the pdf file, where Exam checker
+              will be saved.
+            heading: text used as heading in pdf file.
+            footer: text used as footer in pdf file.
+            bullet_type: set the top item and sub item bullet type (two items are expected).
+
+        Return:
+            None
+
+        Raises:
+            Exam2pdfException
+        """
+        self._check_io(checker_file_name.parent)
+        try:
             interface = RLInterface(
-                questions_serialized.correction(),
-                correction_file_name,
-                destination=destination,
-                heading=heading,
-                footer=footer,
-                top_item_bullet_type="A",
-                sub_item_bullet_type="1",
+                self._questions_serialized.checker(),
+                checker_file_name,
+                heading,
+                footer,
+                bullet_type[0],
+                bullet_type[1],
             )
-            try:
-                interface.build()
-            except:
-                message = _("Error in building ReportLab interface")
-                raise Exam2pdfException(message)
+        except AttributeError:
+            message = _(
+                "Error: no exam printed. First call Exam.print_exam, then Exam.print_checker"
+            )
+            raise Exam2pdfException(message)
+
+        try:
+            interface.build()
+        except:
+            message = _("Error in building ReportLab interface")
+            raise Exam2pdfException(message)
+
+    def print(self, exam_file_name: Path, checker_file_name: Path) -> None:
+        """Print in PDF all the questions and correction
+        """
+        self.print_exam(exam_file_name)
+
+        self.print_checker(checker_file_name)
 
     def answers_shuffle(self):
         for question in self.questions:
@@ -184,6 +242,21 @@ class Exam:
         random.shuffle(self._questions)
 
     def _check_io(self, destination: Path) -> None:
+        # TODO if called by print_checker, images are not to be checked
+        """Check I/O permission and images.
+
+        Check for write permission and exam images availability.
+
+        Args:
+            destination: folder which permission has to be checked
+
+        Return:
+            None
+
+        Raises:
+            Exam2pdfException if user have no write permission in the given folder
+            Exam2pdfException if not all the exam images are found
+        """
         try:
             with TemporaryFile(dir=str(destination)) as fp:
                 fp.write(b"")
@@ -219,28 +292,28 @@ class SerializeExam:
         exam: Exam,
         shuffle_item: bool = False,
         shuffle_sub: bool = False,
-        to_be_shown: Tuple[str, ...] = ("text",),
+        show_up: Tuple[str, ...] = ("text",),
     ):
         self._exam: Exam = exam
         self._shuffle_item: bool = shuffle_item
         self._shuffle_sub: bool = shuffle_sub
         self._exams_sequence: List[Exam] = []
         self._correction_top_text: str = _("checker")
-        self._to_be_shown: Tuple[str, ...] = to_be_shown
+        self._show_up: Tuple[str, ...] = show_up
 
     def assignment(self) -> Generator[Item, None, None]:
         exam = self._get_a_shuffled_copy()
         for question in exam.questions:
             text_shown = [
                 str(getattr(question, name, ""))
-                for name in self._to_be_shown
+                for name in self._show_up
                 if str(getattr(question, name, "")) != ""
             ]
             yield Item(ItemLevel.top, " - ".join(text_shown), question.image)
             for answer in question.answers:
                 yield Item(ItemLevel.sub, answer.text, answer.image)
 
-    def correction(self) -> Generator[Item, None, None]:
+    def checker(self) -> Generator[Item, None, None]:
         total_copies = len(self._exams_sequence)
         for copy_number, exam in enumerate(self._exams_sequence, 1):
             if exam.questions != ():
