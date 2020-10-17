@@ -3,3 +3,7 @@
 - Questions in bolding characters
 - Checker sheet: in question number 100, the number almost collide with the letter (correct option)
 - logging configuration must be removed
+- in Exception for heading fields, double entries should be removed
+- DictReader delimiter in configuration file, does not accept 2 characters value, such as "\t"
+- image size should be configurable
+

@@ -1,5 +1,3 @@
-import re
-from typing import List
 from collections import namedtuple
 from enum import Enum
 import gettext
@@ -8,7 +6,17 @@ from pathlib import Path
 import chardet
 
 
-class Exam2pdfException(BaseException):
+def set_i18n():
+    # user application must use
+    # gettext.bindtextdomain("exam2pdf", localedir=application_locales)
+    trans = gettext.translation("exam2pdf", fallback=True)
+    return trans
+
+
+_ = set_i18n().gettext
+
+
+class Exam2pdfException(Exception):
     pass
 
 
@@ -33,14 +41,6 @@ class ItemLevel(Enum):
 Item = namedtuple("Item", ["item_level", "text", "image"])
 
 
-def exception_printer(exception_instance: Exception) -> str:
-    """Format an exception class and instance in string
-    """
-    pattern: str = r"\W+"
-    exc_list: List[str] = re.split(pattern, str(exception_instance.__class__))
-    return exc_list[2] + ": " + str(exception_instance)
-
-
 def safe_int(text: str) -> int:
     try:
         return int(text)
@@ -48,20 +48,29 @@ def safe_int(text: str) -> int:
         return 0
 
 
-def set_i18n():
-    this_script_path = Path(__file__)
-    locales = this_script_path.parent / "locales"
-    trans = gettext.translation("exam2pdf", localedir=str(locales), fallback=True)
-    return trans.gettext
-
-
 def guess_encoding(file_path: Path) -> str:
-    """Try to guess file encoding
+    """Try to guess file encoding.
+
+    Args:
+        file_path: file you want to guess the encoding.
+
+    Returns:
+        The file encoding.
+
+    Raises:
+        Exam2pdfException: if the given file is not found
+        and if chardet.detect["encoding"] is None.
     """
-    result = chardet.detect(file_path.read_bytes())
+    try:
+        result = chardet.detect(file_path.read_bytes())
+    except FileNotFoundError:
+        message = _("csv file not found: ") + str(file_path)
+        raise Exam2pdfException(message)
+
     encoding = result["encoding"]
 
     if encoding is None:
-        raise Exam2pdfException("No encoding found for file %s", file_path)
+        message = _("no encoding found for file ") + str(file_path)
+        raise Exam2pdfException(message)
 
     return encoding

@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-from pathlib import Path
 import csv
+from pathlib import Path
 import random
+from tempfile import TemporaryFile
 from typing import Tuple, List, Iterable, Any, Mapping, Generator, Dict, Optional
 
+from .export import RLInterface
 from .question import Question, TrueFalseQuest
 from .utility import ItemLevel, Item, Exam2pdfException, set_i18n, guess_encoding
-from .export import RLInterface
 
 
-_ = set_i18n()
+_ = set_i18n().gettext
+ngettext = set_i18n().ngettext
 
 
 class Exam:
@@ -63,7 +65,29 @@ class Exam:
                 try:
                     data = [row[key] for key in self._attribute_selector]
                 except KeyError:
-                    raise Exam2pdfException("Key mismatch in cvs file")
+                    n_expected_keys = len(self._attribute_selector)
+                    if None in row.keys():
+                        raise Exam2pdfException(_("Unpaired separator in cvs file."))
+                    else:
+                        n_found_keys = len(row.keys())
+                    expected_keys = "<" + "> <".join(self._attribute_selector) + ">"
+                    found_keys = "<" + "> <".join(row.keys()) + ">"
+                    message1 = ngettext(
+                        "Expected heading field in csv file is ",
+                        "Expected heading fields in csv file are ",
+                        n_expected_keys,
+                    )
+                    message2 = ngettext(
+                        ". Heading field Found instead is ",
+                        ". Heading fields found, instead, are ",
+                        n_found_keys,
+                    )
+                    raise Exam2pdfException(
+                        message1.format(n_expected_keys)
+                        + expected_keys
+                        + message2.format(n_found_keys)
+                        + found_keys
+                    )
             else:
                 data = [row[key] for key in row]
             if data:
@@ -71,13 +95,13 @@ class Exam:
                 iterator = iter(data)
                 quest.load_sequentially(iterator)
 
-    def from_csv(self, file_path: Path):
+    def from_csv(self, file_path: Path, **kwargs: Any):
         """Read from csv file a series of questions.
         """
         encoding = guess_encoding(file_path)
 
         with file_path.open(encoding=encoding) as csv_file:
-            reader = csv.DictReader(csv_file, delimiter=",")
+            reader = csv.DictReader(csv_file, **kwargs)
             rows: List[Dict[str, str]] = [row for row in reader]
 
         self.load(rows)
@@ -98,6 +122,7 @@ class Exam:
         n_copies: int = 1,
         heading: str = "",
         footer: str = "",
+        **kwargs,
     ) -> None:
         """Print in PDF all the questions and correction
         """
@@ -107,6 +132,8 @@ class Exam:
             shuffle_sub=answers_shuffle,
             to_be_shown=("subject", "text"),
         )
+
+        self._check_io(destination)
 
         heading = exam_file_name.name if heading == "" else heading
 
@@ -125,8 +152,13 @@ class Exam:
                 destination=destination,
                 heading=f"{heading} {number}/{n_copies}",
                 footer=footer,
+                **kwargs,
             )
-            interface.build()
+            try:
+                interface.build()
+            except:
+                message = _("Error in building ReportLab interface")
+                raise Exam2pdfException(message)
 
         if correction_file_name is not None:
             interface = RLInterface(
@@ -138,7 +170,11 @@ class Exam:
                 top_item_bullet_type="A",
                 sub_item_bullet_type="1",
             )
-            interface.build()
+            try:
+                interface.build()
+            except:
+                message = _("Error in building ReportLab interface")
+                raise Exam2pdfException(message)
 
     def answers_shuffle(self):
         for question in self.questions:
@@ -146,6 +182,25 @@ class Exam:
 
     def questions_shuffle(self):
         random.shuffle(self._questions)
+
+    def _check_io(self, destination: Path) -> None:
+        try:
+            with TemporaryFile(dir=str(destination)) as fp:
+                fp.write(b"")
+        except PermissionError:
+            message = _("you do not have write permission in ") + str(destination)
+            raise Exam2pdfException(message)
+
+        for question in self._questions:
+            image: Path = question.image
+            if image != Path() and not image.is_file():
+                message = _("image file not found: ") + str(image)
+                raise Exam2pdfException(message)
+            for answer in question.answers:
+                image = answer.image
+                if image != Path() and not image.is_file():
+                    message = _("image file not found: ") + str(image)
+                    raise Exam2pdfException(message)
 
     def __str__(self) -> str:
         output: List[str] = []
