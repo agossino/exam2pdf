@@ -16,7 +16,7 @@ def question1():
 
 @pytest.fixture
 def question2():
-    return exam2pdf.Question("q2 text", "q2 image"),
+    return (exam2pdf.Question("q2 text", "q2 image"),)
 
 
 @pytest.fixture
@@ -29,9 +29,15 @@ def dummy_exam():
         exam2pdf.Question("q5 text", "q5 subject", Path("b.png"), 5),
     )
 
-    q1.answers = (exam2pdf.Answer("q1 a1"), exam2pdf.Answer("q1 a2", Path("t1.jpg")))
+    q1.answers = (
+        exam2pdf.Answer("q1 a1"),
+        exam2pdf.Answer("q1 a2", Path("t1.jpg")),
+    )
     q1.correct_index = 1
-    q2.answers = (exam2pdf.Answer("q2 a1", Path("t2.png")), exam2pdf.Answer("q2 a2"))
+    q2.answers = (
+        exam2pdf.Answer("q2 a1", Path("t2.png")),
+        exam2pdf.Answer("q2 a2"),
+    )
 
     return exam2pdf.Exam(q1, q2, q3, q4, q5)
 
@@ -83,20 +89,26 @@ def no_write_permission_dir(tmp_path):
 
 
 @pytest.fixture
-def dummy_exam_with_img(dummy_exam, dummy_exam_questions_without_img, dummy_exam_answers_without_img):
+def dummy_exam_with_img(
+    dummy_exam, dummy_exam_questions_without_img, dummy_exam_answers_without_img
+):
     return dummy_exam
 
 
 @pytest.fixture
 def mix_dummy_exam():
-    q1 = exam2pdf.Question("question 1: correct is n. two", "subject 1", Path("a.png"))
+    q1 = exam2pdf.Question(
+        "question 1: correct is n. two", "subject 1", Path("a.png")
+    )
     a1 = exam2pdf.Answer("answer 1", Path("b.png"))
     a2 = exam2pdf.Answer("answer 2", Path("c.png"))
     a3 = exam2pdf.Answer("answer 3", Path("a.png"))
     q1.answers = (a1, a2, a3)
     q1.correct_option = "B"
 
-    q2 = exam2pdf.Question("question 2: correct is n. one", "subject 1", Path("a.png"))
+    q2 = exam2pdf.Question(
+        "question 2: correct is n. one", "subject 1", Path("a.png")
+    )
     a1 = exam2pdf.Answer("answer 1")
     a2 = exam2pdf.Answer("answer 2")
     a3 = exam2pdf.Answer("answer 3")
@@ -114,7 +126,9 @@ def mix_dummy_exam():
     a2 = exam2pdf.TrueFalseAnswer(True)
     q5.answers = (a1, a2)
 
-    q6 = exam2pdf.Question("question 6: correct is n. three", "subject 4", Path("c.png"))
+    q6 = exam2pdf.Question(
+        "question 6: correct is n. three", "subject 4", Path("c.png")
+    )
     a1 = exam2pdf.Answer("answer 1")
     a2 = exam2pdf.Answer("answer 2")
     a3 = exam2pdf.Answer("answer 3")
@@ -177,10 +191,12 @@ def question_data_file(tmp_path):
 def files_with_different_encoding(tmp_path):
     text = "A,B,C,D\ncittà,perché,è andato,così\ngiù,È andato,io@qui.it,100 €"
 
-    files_encoding = ((tmp_path / "utf8.csv", "utf_8"),
-                      (tmp_path / "utf16.csv", "utf_16"),
-                      (tmp_path / "cp1252.csv", "cp1252"),
-                      (tmp_path / "iso8859_15.csv", "iso8859_15"))
+    files_encoding = (
+        (tmp_path / "utf8.csv", "utf_8"),
+        (tmp_path / "utf16.csv", "utf_16"),
+        (tmp_path / "cp1252.csv", "cp1252"),
+        (tmp_path / "iso8859_15.csv", "iso8859_15"),
+    )
     for file, encoding in files_encoding:
         file.write_text(text, encoding=encoding)
 
@@ -212,10 +228,7 @@ def have_a_look(tmp_path, mix_dummy_exam):
     checker_file_path = tmp_path / "Checker"
     ex = mix_dummy_exam
     ex.add_path_parent(image_tmp_folder)
-    ex.print_exam(exam_file_path,
-             heading="Not shuffled exam",
-             top_item_style={"fontName": "Times-Italic", "fontSize": 16},
-             sub_item_style={"fontName": "Courier", "fontSize": 14})
+    ex.print_exam(exam_file_path, style="MTOE")
     ex.print_checker(checker_file_path)
 
     subprocess.Popen(["evince", str(exam_file_path)])

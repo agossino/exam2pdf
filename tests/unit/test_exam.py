@@ -54,21 +54,47 @@ def test_exam_questions_add_and_set(question1, question2):
     assert question2 in ex.questions
 
 
-def test_exam_attribute_selector1():
-    """test attribute_selector default value"""
+def test_exam_laad_sequence1():
+    """GIVEN an Exam
+    THEN Exam.laad_sequence is found set to default.
+    """
     ex = exam2pdf.Exam()
 
-    assert ex.attribute_selector == ()
+    assert ex.load_sequence == ()
 
 
-def test_exam_attribute_selector2():
-    """test attribute_selector set and type conversion
+def test_exam_laad_sequence2():
+    """GIVEN an Exam
+    AND Exam.load_sequence is set
+    THEN Exam.load_sequence is found set
     """
     ex = exam2pdf.Exam()
     expected = ("hello", "2", "times")
-    ex.attribute_selector = (expected[0], int(expected[1]), expected[2])
+    ex.load_sequence = (expected[0], int(expected[1]), expected[2])
 
-    assert ex.attribute_selector == expected
+    assert ex.load_sequence == expected
+
+
+def test_exam_show_up1():
+    """GIVEN an Exam
+    THEN Exam.show_up is found set to default.
+    """
+    ex = exam2pdf.Exam()
+    expected = exam2pdf.exam.ATTRIBUTE_SHOWED_UP
+
+    assert ex.show_up == expected
+
+
+def test_exam_show_up2():
+    """GIVEN an Exam
+    AND Exam.show_up is set
+    THEN Exam.show_up matches.
+    """
+    text = "one two three"
+    ex = exam2pdf.Exam()
+    ex.show_up = text.split()
+
+    assert ex.show_up == tuple(text.split())
 
 
 def test_exam_add_path_parent1(tmp_path):
@@ -78,7 +104,10 @@ def test_exam_add_path_parent1(tmp_path):
     file_path = tmp_path / "A.txt"
     file_path.touch()
     q1 = exam2pdf.Question("q1 text", "")
-    q1.answers = (exam2pdf.Answer("a1 text", image), exam2pdf.Answer("a2 text", image))
+    q1.answers = (
+        exam2pdf.Answer("a1 text", image),
+        exam2pdf.Answer("a2 text", image),
+    )
     q2 = exam2pdf.Question("q2 text", "", image)
     q2.add_answer(exam2pdf.Answer("a3 text"))
     ex = exam2pdf.Exam(q1, q2)
@@ -95,7 +124,10 @@ def test_exam_add_path_parent2(tmp_path):
     image = Path("images/image.png")
     folder_path = tmp_path
     q1 = exam2pdf.Question("q1 text", "")
-    q1.answers = (exam2pdf.Answer("a1 text", image), exam2pdf.Answer("a2 text", image))
+    q1.answers = (
+        exam2pdf.Answer("a1 text", image),
+        exam2pdf.Answer("a2 text", image),
+    )
     q2 = exam2pdf.Question("q2 text", "", image)
     q2.add_answer(exam2pdf.Answer("a3 text"))
     ex = exam2pdf.Exam(q1, q2)
@@ -199,7 +231,7 @@ def test_exam_load3():
         ),
     )
     ex = exam2pdf.Exam()
-    ex.attribute_selector = (
+    ex.load_sequence = (
         "text",
         "subject",
         "void",
@@ -233,9 +265,11 @@ def test_exam_load3():
 def test_exam_load4():
     """test setting _attribute_selector
     """
-    data = (dict([("text", "T"), ("subject", "S"), ("XXX level", 2), ("void", "")]),)
+    data = (
+        dict([("text", "T"), ("subject", "S"), ("XXX level", 2), ("void", "")]),
+    )
     ex = exam2pdf.Exam()
-    ex.attribute_selector = ("text", "subject", "void", "level")
+    ex.load_sequence = ("text", "subject", "void", "level")
 
     with pytest.raises(exam2pdf.Exam2pdfException):
         ex.load(data)
@@ -268,7 +302,7 @@ def test_shuffle():
     )
     correct_values = ("D", "A")
     ex = exam2pdf.Exam()
-    ex.attribute_selector = (
+    ex.load_sequence = (
         "question",
         "void",
         "void",
@@ -321,9 +355,14 @@ def test_exam_print():
             ]
         ),
     )
-    text, q_image, level, a_image = f"text: A1", f"image: .", f"level: 2", f"image: S"
+    text, q_image, level, a_image = (
+        f"text: A1",
+        f"image: .",
+        f"level: 2",
+        f"image: S",
+    )
     ex = exam2pdf.Exam()
-    ex.attribute_selector = ("field A", "void", "void", "field G", "void", "field F")
+    ex.load_sequence = ("field A", "void", "void", "field G", "void", "field F")
     ex.load(data)
 
     assert text in ex.__str__()
@@ -443,7 +482,7 @@ def test_from_csv_one_truefalse_question(truefalse_question_file):
     WHEN it is read
     THEN it recognized as truefalse because False option is found"""
     ex = exam2pdf.Exam()
-    ex.attribute_selector = ("question", "void", "void", "void", "A", "void", "B")
+    ex.load_sequence = ("question", "void", "void", "void", "A", "void", "B")
     ex.from_csv(truefalse_question_file)
 
     assert ex.questions[0].correct_option == "False"
@@ -532,12 +571,15 @@ def test_copy_exam_set_correct_answer(dummy_exam):
 
 def test_copy_exam_shuffle_answers(dummy_exam):
     ex = dummy_exam
-    ex_correct_answers = tuple(question.correct_index for question in ex.questions)
+    ex_correct_answers = tuple(
+        question.correct_index for question in ex.questions
+    )
     new_ex = ex.copy()
     new_ex.answers_shuffle()
 
     assert (
-        tuple(question.correct_index for question in ex.questions) == ex_correct_answers
+        tuple(question.correct_index for question in ex.questions)
+        == ex_correct_answers
     )
 
 
@@ -585,7 +627,9 @@ def test_print_one_exam(tmp_path, dummy_exam_with_img):
     assert data.find(pdf_magic_no) == 1
 
 
-def test_print_exam_without_img_questions(tmp_path, dummy_exam_questions_without_img):
+def test_print_exam_without_img_questions(
+    tmp_path, dummy_exam_questions_without_img
+):
     """GIVEN an Exam which question images are not found
     WHER print_exam is called
     THEN Exception is risen
@@ -596,7 +640,9 @@ def test_print_exam_without_img_questions(tmp_path, dummy_exam_questions_without
         ex.print_exam(file_path)
 
 
-def test_print_exam_without_img_answers(tmp_path, dummy_exam_answers_without_img):
+def test_print_exam_without_img_answers(
+    tmp_path, dummy_exam_answers_without_img
+):
     """GIVEN an Exam which answer images are not found
     WHEN print_exam is called
     THEN Exception is risen
@@ -678,12 +724,11 @@ def test_print_two_exams(tmp_path, dummy_exam_with_img):
     ex.print_exam(file_path, n_copies=n_copies)
 
     for num in range(1, n_copies + 1):
-        out_file = tmp_path / f"{file_path.stem}_{num}_{n_copies}{file_path.suffix}"
+        out_file = (
+            tmp_path / f"{file_path.stem}_{num}_{n_copies}{file_path.suffix}"
+        )
 
         try:
-            import logging
-
-            logging.warning("file name %s: ", out_file)
             data = out_file.read_bytes()
         except FileNotFoundError:
             assert False, "File not found"
@@ -695,8 +740,10 @@ def test_print_top_item_style(tmp_path, dummy_exam_with_img):
     pdf_magic_no = b"PDF"
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_with_img
-    top_item_style = {"top_item_style": {"fontName": "Helvetica", "fontSize": 14}}
-    ex.print_exam(file_path, **top_item_style)
+    ex.top_item_style = {
+        "top_item_style": {"fontName": "Helvetica", "fontSize": 14}
+    }
+    ex.print_exam(file_path)
 
     try:
         data = file_path.read_bytes()

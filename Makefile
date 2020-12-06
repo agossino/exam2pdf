@@ -20,8 +20,8 @@ clean:
 	python setup clean --all
 
 black:
-	black exam2pdf/
-	black tests/unit/
+	black -l 80 exam2pdf/
+	black -l 80 tests/
 
 build:
 	python setup.py sdist bdist_wheel

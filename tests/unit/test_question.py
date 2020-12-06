@@ -414,7 +414,9 @@ A4 = exam2pdf.Answer()
         ("correct_index", 2, "correct_answer", A3),
     ],
 )
-def test_question_set_correct(attribute_set, expected, attribute1_get, expected1):
+def test_question_set_correct(
+    attribute_set, expected, attribute1_get, expected1
+):
     """Test correct set by answer and index
     """
     q = exam2pdf.Question("Who are you?")
