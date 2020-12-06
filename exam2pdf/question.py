@@ -2,7 +2,16 @@ from __future__ import annotations
 
 from pathlib import Path
 from random import shuffle
-from typing import Tuple, Iterator, Any, Optional, List, Iterable, Callable, Union
+from typing import (
+    Tuple,
+    Iterator,
+    Any,
+    Optional,
+    List,
+    Iterable,
+    Callable,
+    Union,
+)
 
 from .utility import safe_int, Exam2pdfException, set_i18n
 
@@ -114,7 +123,11 @@ class Question:
     """
 
     def __init__(
-        self, text: str = "", subject: str = "", image: Path = Path(), level: int = 0
+        self,
+        text: str = "",
+        subject: str = "",
+        image: Path = Path(),
+        level: int = 0,
     ):
         self.text: str = text
         self.subject: str = subject
@@ -130,7 +143,12 @@ class Question:
             "image",
             "level",
         )
-        self._type_caster_sequence: Tuple[CasterType, ...] = (str, str, Path, safe_int)
+        self._type_caster_sequence: Tuple[CasterType, ...] = (
+            str,
+            str,
+            Path,
+            safe_int,
+        )
         self._marker = "*"
         self._correct_option: Optional[str] = None  # setter bypassed
         self._answer_type = Answer
@@ -349,7 +367,9 @@ class Question:
         return attributes
 
     def copy(self) -> Question:
-        new_quest: Question = Question(self.text, self.subject, self.image, self.level)
+        new_quest: Question = Question(
+            self.text, self.subject, self.image, self.level
+        )
         new_quest.answers = self.answers
         if self.correct_index is not None:
             new_quest.correct_index = self.correct_index
@@ -362,7 +382,9 @@ class Question:
             value: Any = getattr(self, attribute)
             output.append(f"{label}: {value}\n")
         for ordinal, answer in enumerate(self.answers):
-            correct_marker = self._marker if ordinal == self.correct_index else SPACE
+            correct_marker = (
+                self._marker if ordinal == self.correct_index else SPACE
+            )
             output.append(f"{chr(ord(LETTER_A) + ordinal)}{correct_marker} - ")
             output.append(answer.__str__())
         return "".join(output)
@@ -405,7 +427,9 @@ class TrueFalseQuest(Question):
             if answer.boolean == value:
                 self.correct_answer = answer
 
-    def add_answer(self, answer: TrueFalseAnswer, is_correct: bool = False) -> None:
+    def add_answer(
+        self, answer: TrueFalseAnswer, is_correct: bool = False
+    ) -> None:
         """Add an Answer. Correct answer is set.
         The first answer is the correct one: successive answers
         are set accordingly to is_correct argument.

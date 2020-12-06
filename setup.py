@@ -14,5 +14,5 @@ setup(
    url="https://github.com/agossino/exam2pdf",
    version=exam2pdf.__version__,
    packages=find_packages(),
-   python_requires=">=3.6"
+   python_requires=">=3.7"
 )
