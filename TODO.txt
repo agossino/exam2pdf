@@ -1,6 +1,5 @@
 - DictReader delimiter in configuration file, does not accept 2 characters value, such as "\t"
 - image size should be configurable
-- Exam.add_path is duplicate? (in Exam.from_csv and p66)
 - internationalization in windows
 - in Exception for heading fields, double entries should be removed
 - test coverage
