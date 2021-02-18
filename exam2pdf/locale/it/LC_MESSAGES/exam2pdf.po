@@ -6,62 +6,54 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: exam2pdf 0.0\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2020-07-18 20:10+0200\n"
-"PO-Revision-Date: 2020-07-21 20:30+0200\n"
+"Project-Id-Version: exam2pdf 0.4\n"
+"POT-Creation-Date: 2020-12-08 16:32+0100\n"
+"PO-Revision-Date: 2020-12-08 16:32+0100\n"
 "Last-Translator: Author\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language-Team: it <LL@li.org>\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
+#"Plural-Forms: nplurals=2; plural=n != 1;\n"
+#"Generated-By: pygettext.py 1.5\n"
 
-#: exam2pdf/exam.py:70
+
+#: exam2pdf/exam.py:182
 msgid "Unpaired separator in cvs file."
 msgstr "I separatori del file CSV sono spaiati."
 
-#: exam2pdf/exam.py:76
-msgid "Expected heading field in csv file is "
-msgid_plural "Expected heading fields in csv file are "
-msgstr[0] "Il campo di intestazione del file CSV è "
-msgstr[1] "I campi di intestazione del file CSV sono "
-
-#: exam2pdf/exam.py:81
-msgid ". Heading field Found instead is "
-msgid_plural ". Heading fields found, instead, are "
-msgstr[0] ". Invece è stato trovato il campo di intestazione "
-msgstr[1] ". Invece sono stati trovati i campi di intestazione "
-
-#: exam2pdf/exam.py:160 exam2pdf/exam.py:176
+#: exam2pdf/exam.py:278 exam2pdf/exam.py:314
 msgid "Error in building ReportLab interface"
-msgstr "Un errore è stato generato metre veniva costruito l'interfaccia PDF con ReportLab"
+msgstr "Un errore è stato generato metre veniva costruito l'interfaccia PDF con ReportLab."
 
-#: exam2pdf/exam.py:191
+#: exam2pdf/exam.py:306
+msgid "Error: no exam printed. First call Exam.print_exam, then Exam.print_checker"
+msgstr "Errore: nessun esame stampata. Prima chiama Exam.print_exam e poi Exam.print_cheker."
+
+#: exam2pdf/exam.py:359
 msgid "you do not have write permission in "
-msgstr "non hai i permessi di scrittura in "
+msgstr "Non hai i privilegi di scrittura in "
 
-#: exam2pdf/exam.py:197 exam2pdf/exam.py:202
+#: exam2pdf/exam.py:367 exam2pdf/exam.py:372
 msgid "image file not found: "
-msgstr "immagine non trovata: "
+msgstr "Immagine non trovata: "
 
-#: exam2pdf/exam.py:228
+#: exam2pdf/exam.py:398
 msgid "checker"
 msgstr "correttore"
 
-#: exam2pdf/question.py:94 exam2pdf/question.py:106
+#: exam2pdf/question.py:103 exam2pdf/question.py:115
+msgid "False"
+msgstr "False"
+
+#: exam2pdf/question.py:103 exam2pdf/question.py:115
 msgid "True"
 msgstr "Vero"
 
-#: exam2pdf/question.py:94 exam2pdf/question.py:106
-msgid "False"
-msgstr "Falso"
-
 #: exam2pdf/utility.py:67
 msgid "csv file not found: "
-msgstr "file CSV non trovato"
+msgstr "File csv non trovato: "
 
 #: exam2pdf/utility.py:73
 msgid "no encoding found for file "
-msgstr "nessuna codifica è stata trovata per il file "
+msgstr "Nessuna codifica trovata dei caratteri per il file "
