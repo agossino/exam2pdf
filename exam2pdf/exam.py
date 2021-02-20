@@ -255,9 +255,9 @@ class Exam:
 
         self._questions_serialized = SerializeExam(
             self,
-            self.print_shuffled_answers,
-            self.print_shuffled_questions,
-            self.show_up,
+            shuffle_item=self.print_shuffled_questions,
+            shuffle_sub=self.print_shuffled_answers,
+            show_up=self.show_up,
         )
 
         self._check_io(exam_file_name.parent)
@@ -281,7 +281,7 @@ class Exam:
     def print_checker(
         self,
         checker_file_name: Path,
-        style: Optional[str] = "checker",
+        style: Optional[str] = None,
         **kwargs: Any,
     ) -> None:
         """Save checker file in pdf
@@ -292,6 +292,7 @@ class Exam:
         Args:
             checker_file_name: path name of the pdf file, where Exam checker
               will be saved.
+            style: set pdf layout, if None this will be a checker style
 
         Return:
             None
@@ -307,6 +308,8 @@ class Exam:
                 "Error: no exam printed. First call Exam.print_exam, then Exam.print_checker"
             )
             raise Exam2pdfException(message)
+
+        style = "checker" if style is None else style
 
         try:
             interface.build(checker_file_name, style=style, **kwargs)
