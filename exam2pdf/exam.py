@@ -4,11 +4,29 @@ import csv
 from pathlib import Path
 import random
 from tempfile import TemporaryFile
-from typing import Tuple, List, Iterable, Any, Mapping, Generator, Dict, Optional
+from typing import (
+    Tuple,
+    List,
+    Iterable,
+    Any,
+    Mapping,
+    Generator,
+    Dict,
+    Optional,
+)
 
 from .export import RLInterface
 from .question import Question, TrueFalseQuest
-from .utility import ItemLevel, Item, Exam2pdfException, set_i18n, guess_encoding
+from .utility import (
+    ItemLevel,
+    Item,
+    Exam2pdfException,
+    set_i18n,
+    guess_encoding,
+)
+
+QUESTION_TYPE_LABEL = "Question type"
+ATTRIBUTE_SHOWED_UP = ("subject", "text")
 
 
 _ = set_i18n().gettext
@@ -21,9 +39,13 @@ class Exam:
 
     def __init__(self, *args: Question):
         self._questions = list()
-        self._question_type_key: str = "Question type"
+        self._question_type_key: str = QUESTION_TYPE_LABEL
         list(map(self.add_question, args))
-        self._attribute_selector: Tuple[str, ...] = ()
+        self._load_sequence: Tuple[str, ...] = ()
+        self._show_up: Tuple[str, ...] = ATTRIBUTE_SHOWED_UP
+        self._print_shuffled_answers: bool = False
+        self._print_shuffled_questions: bool = False
+        self._questions_serialized: Optional[SerializeExam] = None
 
     @property
     def questions(self) -> Tuple[Question, ...]:
@@ -40,12 +62,91 @@ class Exam:
         list(map(self.add_question, values))
 
     @property
-    def attribute_selector(self) -> Tuple[str, ...]:
-        return self._attribute_selector
+    def load_sequence(self) -> Tuple[str, ...]:
+        """Return the sequence of keys in the expected order.
 
-    @attribute_selector.setter
-    def attribute_selector(self, selection: Iterable[str]) -> None:
-        self._attribute_selector = tuple(str(item) for item in selection)
+        Data are loaded sequentially in a fixed order: load_sequence is the
+        sequence of keys in the fixed expected order. The expected order is:
+        1 question, 0 or more answers.
+        Question order is:
+        text, subject, image, level.
+        Answer order is:
+        text, image.
+
+        Return:
+            empty tuple or the previously set sequence.
+        """
+        return self._load_sequence
+
+    @load_sequence.setter
+    def load_sequence(self, selection: Iterable[str]) -> None:
+        """Set the key names in the expected order.
+
+        In order to load an Exam, values are expected in a fixed order:
+        1 question, 0 or more answers.
+        Question order is:
+        text, subject, image, level.
+        Answer order is:
+        text, image.
+
+        Args:
+            dictionary keys in the expected order;
+
+        Return:
+            None
+        """
+        self._load_sequence = tuple(str(item) for item in selection)
+
+    @property
+    def show_up(self) -> Tuple[str, ...]:
+        """Return the text to be showed up along in the question text.
+        """
+        return self._show_up
+
+    @show_up.setter
+    def show_up(self, value: Iterable[str]) -> None:
+        """Set the text to be showed up along in the question text.
+
+        Args:
+            value: tuple of string (Question attribute)
+        """
+        self._show_up = tuple(str(item) for item in value)
+
+    @property
+    def print_shuffled_answers(self) -> bool:
+        """It is True if answers will be shuffled before any pdf print.
+
+        It does not change the sequence in the Exam object: it only changes
+        the way answers are printed.
+        """
+        return self._print_shuffled_answers
+
+    @print_shuffled_answers.setter
+    def print_shuffled_answers(self, value: bool) -> None:
+        """Set Exam.print_shuffle_answers.
+
+        It does not change the sequence in the Exam object: it only changes
+        the way answers are printed.
+        """
+        self._print_shuffled_answers = bool(value)
+
+    @property
+    def print_shuffled_questions(self) -> bool:
+        """It is True if question will be shuffled before any pdf print.
+
+        It does not change the sequence in the Exam object: it only changes
+        the way questions are printed.
+        """
+        return self._print_shuffled_questions
+
+    @print_shuffled_questions.setter
+    def print_shuffled_questions(self, value: bool) -> None:
+        """Set Exam.print_shuffled_questions.
+
+        It does not change the sequence in the Exam object: it only changes
+        the way questions are printed.
+        """
+        self._print_shuffled_questions = bool(value)
 
     def add_question(self, question: Question) -> None:
         """Add one question to the sequence.
@@ -53,24 +154,36 @@ class Exam:
         self._questions.append(question)
 
     def add_path_parent(self, file_path: Path):
+        """Prepend file_path to the images attribute.
+
+        file_path is prepended to Question.image and all Answer.image.
+        """
         for question in self._questions:
             question.add_parent_path(file_path)
 
     def load(self, iterable: Iterable[Mapping[str, Any]]) -> None:
-        questions_classes = {"MultiChoice": Question, "TrueFalse": TrueFalseQuest}
+        questions_classes = {
+            "MultiChoice": Question,
+            "TrueFalse": TrueFalseQuest,
+        }
         default_key = "MultiChoice"
         for row in iterable:
-            quest = questions_classes[row.get(self._question_type_key, default_key)]()
-            if self._attribute_selector:
+            quest = questions_classes[
+                row.get(self._question_type_key, default_key)
+            ]()
+
+            if self._load_sequence:
                 try:
-                    data = [row[key] for key in self._attribute_selector]
+                    data = [row[key] for key in self._load_sequence]
                 except KeyError:
-                    n_expected_keys = len(self._attribute_selector)
+                    n_expected_keys = len(self._load_sequence)
                     if None in row.keys():
-                        raise Exam2pdfException(_("Unpaired separator in cvs file."))
+                        raise Exam2pdfException(
+                            _("Unpaired separator in cvs file.")
+                        )
                     else:
                         n_found_keys = len(row.keys())
-                    expected_keys = "<" + "> <".join(self._attribute_selector) + ">"
+                    expected_keys = "<" + "> <".join(self._load_sequence) + ">"
                     found_keys = "<" + "> <".join(row.keys()) + ">"
                     message1 = ngettext(
                         "Expected heading field in csv file is ",
@@ -95,8 +208,12 @@ class Exam:
                 iterator = iter(data)
                 quest.load_sequentially(iterator)
 
-    def from_csv(self, file_path: Path, **kwargs: Any):
+    def from_csv(self, file_path: Path, **kwargs: Any) -> None:
         """Read from csv file a series of questions.
+
+        Args:
+            file_path: cvs file to be read
+            kwargs: DictReader arguments
         """
         encoding = guess_encoding(file_path)
 
@@ -112,30 +229,38 @@ class Exam:
         new_exam = Exam(*questions)
         return new_exam
 
-    def print(
+    def print_exam(
         self,
         exam_file_name: Path,
-        correction_file_name: Optional[Path] = None,
-        answers_shuffle: bool = False,
-        questions_shuffle: bool = False,
-        destination: Path = Path(),
         n_copies: int = 1,
-        heading: str = "",
-        footer: str = "",
+        style: Optional[str] = None,
         **kwargs,
     ) -> None:
-        """Print in PDF all the questions and correction
+        """Save the Exam in pdf
+
+        Exam is saved in a pdf file with the given path name. Extra arguments
+        will be passed to RLInterface (ReportLab).
+
+        Args:
+            exam_file_name: path name of the pdf file, where Exam
+              will be saved.
+            n_copies: number of exam to be printed.
+            style: pre-defined pdf style.
+            kwargs: keyword argument replace default arguments in ExamParam instance.
+
+        Return:
+            None
         """
-        questions_serialized = SerializeExam(
+        # param = replace(ExamParam(), **kwargs)
+
+        self._questions_serialized = SerializeExam(
             self,
-            shuffle_item=questions_shuffle,
-            shuffle_sub=answers_shuffle,
-            to_be_shown=("subject", "text"),
+            shuffle_item=self.print_shuffled_questions,
+            shuffle_sub=self.print_shuffled_answers,
+            show_up=self.show_up,
         )
 
-        self._check_io(destination)
-
-        heading = exam_file_name.name if heading == "" else heading
+        self._check_io(exam_file_name.parent)
 
         for number in range(1, n_copies + 1):
             if n_copies > 1:
@@ -146,49 +271,97 @@ class Exam:
             else:
                 file_name = exam_file_name
 
-            interface = RLInterface(
-                questions_serialized.assignment(),
-                file_name,
-                destination=destination,
-                heading=f"{heading} {number}/{n_copies}",
-                footer=footer,
-                **kwargs,
-            )
+            interface = RLInterface(self._questions_serialized.assignment())
             try:
-                interface.build()
+                interface.build(file_name, style=style, **kwargs)
             except:
                 message = _("Error in building ReportLab interface")
                 raise Exam2pdfException(message)
 
-        if correction_file_name is not None:
-            interface = RLInterface(
-                questions_serialized.correction(),
-                correction_file_name,
-                destination=destination,
-                heading=heading,
-                footer=footer,
-                top_item_bullet_type="A",
-                sub_item_bullet_type="1",
-            )
-            try:
-                interface.build()
-            except:
-                message = _("Error in building ReportLab interface")
-                raise Exam2pdfException(message)
+    def print_checker(
+        self,
+        checker_file_name: Path,
+        style: Optional[str] = None,
+        **kwargs: Any,
+    ) -> None:
+        """Save checker file in pdf
 
-    def answers_shuffle(self):
+        Exam checker is saved in a pdf file with the given path name. Checker saved is relative to
+        the last exam printed: last Exam.print_exam call.
+
+        Args:
+            checker_file_name: path name of the pdf file, where Exam checker
+              will be saved.
+            style: set pdf layout, if None this will be a checker style
+
+        Return:
+            None
+
+        Raises:
+            Exam2pdfException
+        """
+        self._check_io(checker_file_name.parent)
+        try:
+            interface = RLInterface(self._questions_serialized.checker())
+        except AttributeError:
+            message = _(
+                "Error: no exam printed. First call Exam.print_exam, then Exam.print_checker"
+            )
+            raise Exam2pdfException(message)
+
+        style = "checker" if style is None else style
+
+        try:
+            interface.build(checker_file_name, style=style, **kwargs)
+        except:
+            message = _("Error in building ReportLab interface")
+            raise Exam2pdfException(message)
+
+    def print(self, exam_file_name: Path, checker_file_name: Path) -> None:
+        """Print in PDF all the questions and correction
+        """
+        self.print_exam(exam_file_name)
+
+        self.print_checker(checker_file_name)
+
+    def answers_shuffle(self) -> None:
+        """Shuffles the answers order.
+
+        After Exam.answers_shuffle call answers sequence in Exam object is changed.
+        """
         for question in self.questions:
             question.shuffle()
 
-    def questions_shuffle(self):
+    def questions_shuffle(self) -> None:
+        """Shuffles questions order.
+
+        After Exam.questions_shuffle call, questions sequence in Exam object is changed.
+        """
         random.shuffle(self._questions)
 
     def _check_io(self, destination: Path) -> None:
+        # TODO if called by print_checker, images are not to be checked
+        """Check I/O permission and images.
+
+        Check for write permission and exam images availability.
+
+        Args:
+            destination: folder which permission has to be checked
+
+        Return:
+            None
+
+        Raises:
+            Exam2pdfException if user have no write permission in the given folder
+            Exam2pdfException if not all the exam images are found
+        """
         try:
             with TemporaryFile(dir=str(destination)) as fp:
                 fp.write(b"")
         except PermissionError:
-            message = _("you do not have write permission in ") + str(destination)
+            message = _("you do not have write permission in ") + str(
+                destination
+            )
             raise Exam2pdfException(message)
 
         for question in self._questions:
@@ -219,35 +392,39 @@ class SerializeExam:
         exam: Exam,
         shuffle_item: bool = False,
         shuffle_sub: bool = False,
-        to_be_shown: Tuple[str, ...] = ("text",),
+        show_up: Tuple[str, ...] = ("text",),
     ):
         self._exam: Exam = exam
         self._shuffle_item: bool = shuffle_item
         self._shuffle_sub: bool = shuffle_sub
         self._exams_sequence: List[Exam] = []
         self._correction_top_text: str = _("checker")
-        self._to_be_shown: Tuple[str, ...] = to_be_shown
+        self._show_up: Tuple[str, ...] = show_up
 
     def assignment(self) -> Generator[Item, None, None]:
         exam = self._get_a_shuffled_copy()
         for question in exam.questions:
             text_shown = [
                 str(getattr(question, name, ""))
-                for name in self._to_be_shown
+                for name in self._show_up
                 if str(getattr(question, name, "")) != ""
             ]
             yield Item(ItemLevel.top, " - ".join(text_shown), question.image)
             for answer in question.answers:
                 yield Item(ItemLevel.sub, answer.text, answer.image)
 
-    def correction(self) -> Generator[Item, None, None]:
+    def checker(self) -> Generator[Item, None, None]:
         total_copies = len(self._exams_sequence)
         for copy_number, exam in enumerate(self._exams_sequence, 1):
             if exam.questions != ():
-                top_text = f"{self._correction_top_text} {copy_number}/{total_copies}"
+                top_text = (
+                    f"{self._correction_top_text} {copy_number}/{total_copies}"
+                )
                 yield Item(ItemLevel.top, top_text, Path("."))
             for question in exam.questions:
-                yield Item(ItemLevel.sub, f"{question.correct_option}", Path("."))
+                yield Item(
+                    ItemLevel.sub, f"{question.correct_option}", Path(".")
+                )
 
     def _get_a_shuffled_copy(self) -> Exam:
         exam = self._exam.copy()

@@ -54,21 +54,47 @@ def test_exam_questions_add_and_set(question1, question2):
     assert question2 in ex.questions
 
 
-def test_exam_attribute_selector1():
-    """test attribute_selector default value"""
+def test_exam_laad_sequence1():
+    """GIVEN an Exam
+    THEN Exam.laad_sequence is found set to default.
+    """
     ex = exam2pdf.Exam()
 
-    assert ex.attribute_selector == ()
+    assert ex.load_sequence == ()
 
 
-def test_exam_attribute_selector2():
-    """test attribute_selector set and type conversion
+def test_exam_laad_sequence2():
+    """GIVEN an Exam
+    AND Exam.load_sequence is set
+    THEN Exam.load_sequence is found set
     """
     ex = exam2pdf.Exam()
     expected = ("hello", "2", "times")
-    ex.attribute_selector = (expected[0], int(expected[1]), expected[2])
+    ex.load_sequence = (expected[0], int(expected[1]), expected[2])
 
-    assert ex.attribute_selector == expected
+    assert ex.load_sequence == expected
+
+
+def test_exam_show_up1():
+    """GIVEN an Exam
+    THEN Exam.show_up is found set to default.
+    """
+    ex = exam2pdf.Exam()
+    expected = exam2pdf.exam.ATTRIBUTE_SHOWED_UP
+
+    assert ex.show_up == expected
+
+
+def test_exam_show_up2():
+    """GIVEN an Exam
+    AND Exam.show_up is set
+    THEN Exam.show_up matches.
+    """
+    text = "one two three"
+    ex = exam2pdf.Exam()
+    ex.show_up = text.split()
+
+    assert ex.show_up == tuple(text.split())
 
 
 def test_exam_add_path_parent1(tmp_path):
@@ -78,7 +104,10 @@ def test_exam_add_path_parent1(tmp_path):
     file_path = tmp_path / "A.txt"
     file_path.touch()
     q1 = exam2pdf.Question("q1 text", "")
-    q1.answers = (exam2pdf.Answer("a1 text", image), exam2pdf.Answer("a2 text", image))
+    q1.answers = (
+        exam2pdf.Answer("a1 text", image),
+        exam2pdf.Answer("a2 text", image),
+    )
     q2 = exam2pdf.Question("q2 text", "", image)
     q2.add_answer(exam2pdf.Answer("a3 text"))
     ex = exam2pdf.Exam(q1, q2)
@@ -95,7 +124,10 @@ def test_exam_add_path_parent2(tmp_path):
     image = Path("images/image.png")
     folder_path = tmp_path
     q1 = exam2pdf.Question("q1 text", "")
-    q1.answers = (exam2pdf.Answer("a1 text", image), exam2pdf.Answer("a2 text", image))
+    q1.answers = (
+        exam2pdf.Answer("a1 text", image),
+        exam2pdf.Answer("a2 text", image),
+    )
     q2 = exam2pdf.Question("q2 text", "", image)
     q2.add_answer(exam2pdf.Answer("a3 text"))
     ex = exam2pdf.Exam(q1, q2)
@@ -199,7 +231,7 @@ def test_exam_load3():
         ),
     )
     ex = exam2pdf.Exam()
-    ex.attribute_selector = (
+    ex.load_sequence = (
         "text",
         "subject",
         "void",
@@ -233,9 +265,11 @@ def test_exam_load3():
 def test_exam_load4():
     """test setting _attribute_selector
     """
-    data = (dict([("text", "T"), ("subject", "S"), ("XXX level", 2), ("void", "")]),)
+    data = (
+        dict([("text", "T"), ("subject", "S"), ("XXX level", 2), ("void", "")]),
+    )
     ex = exam2pdf.Exam()
-    ex.attribute_selector = ("text", "subject", "void", "level")
+    ex.load_sequence = ("text", "subject", "void", "level")
 
     with pytest.raises(exam2pdf.Exam2pdfException):
         ex.load(data)
@@ -268,7 +302,7 @@ def test_shuffle():
     )
     correct_values = ("D", "A")
     ex = exam2pdf.Exam()
-    ex.attribute_selector = (
+    ex.load_sequence = (
         "question",
         "void",
         "void",
@@ -321,9 +355,14 @@ def test_exam_print():
             ]
         ),
     )
-    text, q_image, level, a_image = f"text: A1", f"image: .", f"level: 2", f"image: S"
+    text, q_image, level, a_image = (
+        f"text: A1",
+        f"image: .",
+        f"level: 2",
+        f"image: S",
+    )
     ex = exam2pdf.Exam()
-    ex.attribute_selector = ("field A", "void", "void", "field G", "void", "field F")
+    ex.load_sequence = ("field A", "void", "void", "field G", "void", "field F")
     ex.load(data)
 
     assert text in ex.__str__()
@@ -370,7 +409,7 @@ def test_exam_truefalse_question():
     assert ex.questions[0].answers[1].image == Path()
     assert ex.questions[0].correct_answer.boolean is True
     assert ex.questions[1].text == "mc quest2 text"
-    assert ex.questions[1].correct_answer.text == "False"
+    assert ex.questions[1].correct_answer.text == "Falso"
 
 
 def test_exam_mix_question():
@@ -391,7 +430,7 @@ def test_exam_mix_question():
     assert ex.questions[0].answers[1].image == Path()
     assert ex.questions[0].correct_option == "A"
     assert ex.questions[1].text == "mc quest2 text"
-    assert ex.questions[1].correct_answer.text == "False"
+    assert ex.questions[1].correct_answer.text == "Falso"
 
 
 def test_from_csv_empty_file(empty_file):
@@ -443,10 +482,10 @@ def test_from_csv_one_truefalse_question(truefalse_question_file):
     WHEN it is read
     THEN it recognized as truefalse because False option is found"""
     ex = exam2pdf.Exam()
-    ex.attribute_selector = ("question", "void", "void", "void", "A", "void", "B")
+    ex.load_sequence = ("question", "void", "void", "void", "A", "void", "B")
     ex.from_csv(truefalse_question_file)
 
-    assert ex.questions[0].correct_option == "False"
+    assert ex.questions[0].correct_option == "Falso"
 
 
 def test_from_csv_kwargs(weired_csv_file):
@@ -532,12 +571,15 @@ def test_copy_exam_set_correct_answer(dummy_exam):
 
 def test_copy_exam_shuffle_answers(dummy_exam):
     ex = dummy_exam
-    ex_correct_answers = tuple(question.correct_index for question in ex.questions)
+    ex_correct_answers = tuple(
+        question.correct_index for question in ex.questions
+    )
     new_ex = ex.copy()
     new_ex.answers_shuffle()
 
     assert (
-        tuple(question.correct_index for question in ex.questions) == ex_correct_answers
+        tuple(question.correct_index for question in ex.questions)
+        == ex_correct_answers
     )
 
 
@@ -550,11 +592,15 @@ def test_copy_exam_shuffle_questions(dummy_exam):
     assert tuple(question.text for question in ex.questions) == ex_questions
 
 
+# TODO is the right behaviour print an empty pdf?
 def test_print_exam(tmp_path):
+    """GIVEN an empty Exam instance
+    WHEN print_exam is called
+    THEN an empty pdf file is saved"""
     pdf_magic_no = b"PDF"
     file_path = tmp_path / "Exam"
     ex = exam2pdf.Exam()
-    ex.print(file_path)
+    ex.print_exam(file_path)
 
     try:
         data = file_path.read_bytes()
@@ -565,10 +611,13 @@ def test_print_exam(tmp_path):
 
 
 def test_print_one_exam(tmp_path, dummy_exam_with_img):
+    """GIVEN an Exam instance with images
+    WHEN print_exam is called
+    THEN a pdf file is saved"""
     pdf_magic_no = b"PDF"
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_with_img
-    ex.print(file_path)
+    ex.print_exam(file_path)
 
     try:
         data = file_path.read_bytes()
@@ -578,35 +627,93 @@ def test_print_one_exam(tmp_path, dummy_exam_with_img):
     assert data.find(pdf_magic_no) == 1
 
 
-def test_print_exam_without_img_questions(tmp_path, dummy_exam_questions_without_img):
-    """GIVEN an Exam which questions images are not found
+def test_print_exam_without_img_questions(
+    tmp_path, dummy_exam_questions_without_img
+):
+    """GIVEN an Exam which question images are not found
+    WHER print_exam is called
     THEN Exception is risen
     """
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_questions_without_img
     with pytest.raises(Exam2pdfException):
-        ex.print(file_path)
+        ex.print_exam(file_path)
 
 
-def test_print_exam_without_img_answers(tmp_path, dummy_exam_answers_without_img):
-    """GIVEN an Exam which answers images are not found
+def test_print_exam_without_img_answers(
+    tmp_path, dummy_exam_answers_without_img
+):
+    """GIVEN an Exam which answer images are not found
+    WHEN print_exam is called
     THEN Exception is risen
     """
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_answers_without_img
     with pytest.raises(Exam2pdfException):
-        ex.print(file_path)
+        ex.print_exam(file_path)
 
 
-def test_print_without_permission(tmp_path, no_write_permission_dir):
+def test_print_exam_without_permission(tmp_path, no_write_permission_dir):
     """GIVEN an Exam
     WHEN user has no permission to write in the directory
+    AND print_exam is called
     THEN Exception is risen
     """
-    file_path = Path("exam.pdf")
+    file_path = no_write_permission_dir / "exam.pdf"
     ex = exam2pdf.Exam()
     with pytest.raises(Exam2pdfException):
-        ex.print(file_path, destination=no_write_permission_dir)
+        ex.print_exam(file_path)
+
+
+def test_print_checker_before_exam(tmp_path, dummy_exam_with_img):
+    """GIVEN an Exam
+    WHEN print_checker is called before any print_exam call
+    THEN Exception is risen
+    """
+    file_path = tmp_path / "Checker.pdf"
+    ex = dummy_exam_with_img
+
+    with pytest.raises(Exam2pdfException):
+        ex.print_checker(file_path)
+
+
+def test_print_checker_2calls(tmp_path, dummy_exam_with_img):
+    """GIVEN an Exam instance with images
+    WHEN print_exam is first called, then print_checker
+    THEN a checker pdf file is saved"""
+    pdf_magic_no = b"PDF"
+    exam_file_path = tmp_path / "Exam.pdf"
+    checker_file_path = tmp_path / "Checker.pdf"
+    ex = dummy_exam_with_img
+    ex.print_exam(exam_file_path)
+    ex.print_checker(checker_file_path)
+
+    try:
+        data = checker_file_path.read_bytes()
+    except FileNotFoundError:
+        assert False, "File not found"
+
+    assert data.find(pdf_magic_no) == 1
+
+
+def test_print_checker_1call(tmp_path, dummy_exam_with_img):
+    """GIVEN an Exam instance with images
+    WHEN print is called
+    THEN exam and checker pdf file are saved"""
+    pdf_magic_no = b"PDF"
+    exam_file_path = tmp_path / "Exam.pdf"
+    checker_file_path = tmp_path / "Checker.pdf"
+    ex = dummy_exam_with_img
+    ex.print(exam_file_path, checker_file_path)
+
+    try:
+        exam_data = exam_file_path.read_bytes()
+        checker_data = checker_file_path.read_bytes()
+    except FileNotFoundError:
+        assert False, "File not found"
+
+    assert exam_data.find(pdf_magic_no) == 1
+    assert checker_data.find(pdf_magic_no) == 1
 
 
 def test_print_two_exams(tmp_path, dummy_exam_with_img):
@@ -614,15 +721,14 @@ def test_print_two_exams(tmp_path, dummy_exam_with_img):
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_with_img
     n_copies = 2
-    ex.print(file_path, n_copies=n_copies)
+    ex.print_exam(file_path, n_copies=n_copies)
 
     for num in range(1, n_copies + 1):
-        out_file = tmp_path / f"{file_path.stem}_{num}_{n_copies}{file_path.suffix}"
+        out_file = (
+            tmp_path / f"{file_path.stem}_{num}_{n_copies}{file_path.suffix}"
+        )
 
         try:
-            import logging
-
-            logging.warning("file name %s: ", out_file)
             data = out_file.read_bytes()
         except FileNotFoundError:
             assert False, "File not found"
@@ -634,8 +740,10 @@ def test_print_top_item_style(tmp_path, dummy_exam_with_img):
     pdf_magic_no = b"PDF"
     file_path = tmp_path / "Exam.pdf"
     ex = dummy_exam_with_img
-    top_item_style = {"top_item_style": {"fontName": "Helvetica", "fontSize": 14}}
-    ex.print(file_path, **top_item_style)
+    ex.top_item_style = {
+        "top_item_style": {"fontName": "Helvetica", "fontSize": 14}
+    }
+    ex.print_exam(file_path)
 
     try:
         data = file_path.read_bytes()
@@ -643,38 +751,6 @@ def test_print_top_item_style(tmp_path, dummy_exam_with_img):
         assert False, "File not found"
 
     assert data.find(pdf_magic_no) == 1
-
-
-def test_print_correction_no_questions(tmp_path):
-    pdf_magic_no = b"PDF"
-    exam_file_path = tmp_path / "Exam"
-    correction_file_path = tmp_path / "Correction"
-    ex = exam2pdf.Exam()
-    ex.print(exam_file_path, correction_file_name=correction_file_path)
-
-    try:
-        correction_data = correction_file_path.read_bytes()
-    except FileNotFoundError:
-        assert False, "Correction file not found"
-
-    assert correction_data.find(pdf_magic_no) == 1
-
-
-def test_print_correction(tmp_path):
-    pdf_magic_no = b"PDF"
-    exam_file_path = tmp_path / "Exam"
-    correction_file_path = tmp_path / "Correction"
-    q1 = exam2pdf.Question("q1 text", "")
-    q1.answers = (exam2pdf.Answer("a1 text"), exam2pdf.Answer("a2 text"))
-    ex = exam2pdf.Exam(q1)
-    ex.print(exam_file_path, correction_file_name=correction_file_path)
-
-    try:
-        correction_data = correction_file_path.read_bytes()
-    except FileNotFoundError:
-        assert False, "Correction file not found"
-
-    assert correction_data.find(pdf_magic_no) == 1
 
 
 @pytest.mark.interactive
@@ -692,7 +768,7 @@ def test_serialize_empty():
     serial = SerializeExam(ex)
 
     assert list(serial.assignment()) == []
-    assert list(serial.correction()) == []
+    assert list(serial.checker()) == []
 
 
 def test_serialize_assignment(dummy_exam):
@@ -731,10 +807,10 @@ def test_serialize_assignment_shuffle_sub(mix_dummy_exam):
         "3",
         "2",
         "1",
-        "True",
-        "False",
-        "True",
-        "False",
+        "Vero",
+        "Falso",
+        "Vero",
+        "Falso",
         "1",
         "3",
         "2",
@@ -759,10 +835,10 @@ def test_serialize_assignment_shuffle_top(mix_dummy_exam):
     expected_top_sequence = ["5", "3", "2", "1", "6", "4"]
     expected_top_sequence.reverse()
     expected_sub_sequence = [
-        "False",
-        "True",
-        "True",
-        "False",
+        "Falso",
+        "Vero",
+        "Vero",
+        "Falso",
         "1",
         "2",
         "3",
@@ -818,11 +894,11 @@ def test_serialize_correction_one_copy(dummy_exam):
     serial = SerializeExam(ex)
     for _1 in serial.assignment():
         pass
-    correction = serial.correction()
+    correction = serial.checker()
 
     item = next(correction)
     assert item.item_level == ItemLevel.top
-    assert "checker" in item.text
+    assert "correttore" in item.text
     assert "1/1" in item.text
 
 
@@ -835,6 +911,6 @@ def test_serialize_correction_n_copies(dummy_exam):
         for _ in serial.assignment():
             pass
 
-    for item in serial.correction():
+    for item in serial.checker():
         if item.item_level == ItemLevel.top:
             assert f"{expected_num_sequence.pop()}/{n_copies}" in item.text

@@ -160,14 +160,14 @@ def test_truefalse_answer_empty():
     a = exam2pdf.TrueFalseAnswer()
 
     assert a.boolean is False
-    assert a.text == "False"
+    assert a.text == "Falso"
 
 
 def test_truefalse_answer_init_two_args():
     a = exam2pdf.TrueFalseAnswer(True, Path())
 
     assert a.boolean is True
-    assert a.text == "True"
+    assert a.text == "Vero"
     assert a.image == Path()
 
 
@@ -176,21 +176,21 @@ def test_truefalse_answer_init_one_arg():
     a.boolean = False
 
     assert a.boolean is False
-    assert a.text == "False"
+    assert a.text == "Falso"
 
 
 def test_truefalse_answer_init_num_arg():
     a = exam2pdf.TrueFalseAnswer(1)
 
     assert a.boolean is True
-    assert a.text == "True"
+    assert a.text == "Vero"
 
 
 def test_truefalse_answer_init_num_arg0():
     a = exam2pdf.TrueFalseAnswer(0)
 
     assert a.boolean is False
-    assert a.text == "False"
+    assert a.text == "Falso"
 
 
 def test_truefalse_answer_attribute():
@@ -414,7 +414,9 @@ A4 = exam2pdf.Answer()
         ("correct_index", 2, "correct_answer", A3),
     ],
 )
-def test_question_set_correct(attribute_set, expected, attribute1_get, expected1):
+def test_question_set_correct(
+    attribute_set, expected, attribute1_get, expected1
+):
     """Test correct set by answer and index
     """
     q = exam2pdf.Question("Who are you?")
@@ -777,7 +779,7 @@ def test_truefalse_quest_add_one_answer():
     assert quest.answers == (answer,)
     assert quest.correct_answer == answer
     assert quest.correct_index == 0
-    assert quest.correct_option == repr(answer.boolean)
+    assert quest.correct_option == "Vero"
 
 
 def test_truefalse_quest_add_two_answers():
@@ -791,7 +793,7 @@ def test_truefalse_quest_add_two_answers():
     assert quest.answers == (true_answer, false_answer)
     assert quest.correct_answer == true_answer
     assert quest.correct_index == 0
-    assert quest.correct_option == repr(true_answer.boolean)
+    assert quest.correct_option == "Vero"
 
 
 def test_truefalse_question_add_two_true():
