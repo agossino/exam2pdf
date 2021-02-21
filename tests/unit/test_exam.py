@@ -409,7 +409,7 @@ def test_exam_truefalse_question():
     assert ex.questions[0].answers[1].image == Path()
     assert ex.questions[0].correct_answer.boolean is True
     assert ex.questions[1].text == "mc quest2 text"
-    assert ex.questions[1].correct_answer.text == "False"
+    assert ex.questions[1].correct_answer.text == "Falso"
 
 
 def test_exam_mix_question():
@@ -430,7 +430,7 @@ def test_exam_mix_question():
     assert ex.questions[0].answers[1].image == Path()
     assert ex.questions[0].correct_option == "A"
     assert ex.questions[1].text == "mc quest2 text"
-    assert ex.questions[1].correct_answer.text == "False"
+    assert ex.questions[1].correct_answer.text == "Falso"
 
 
 def test_from_csv_empty_file(empty_file):
@@ -485,7 +485,7 @@ def test_from_csv_one_truefalse_question(truefalse_question_file):
     ex.load_sequence = ("question", "void", "void", "void", "A", "void", "B")
     ex.from_csv(truefalse_question_file)
 
-    assert ex.questions[0].correct_option == "False"
+    assert ex.questions[0].correct_option == "Falso"
 
 
 def test_from_csv_kwargs(weired_csv_file):
@@ -807,10 +807,10 @@ def test_serialize_assignment_shuffle_sub(mix_dummy_exam):
         "3",
         "2",
         "1",
-        "True",
-        "False",
-        "True",
-        "False",
+        "Vero",
+        "Falso",
+        "Vero",
+        "Falso",
         "1",
         "3",
         "2",
@@ -835,10 +835,10 @@ def test_serialize_assignment_shuffle_top(mix_dummy_exam):
     expected_top_sequence = ["5", "3", "2", "1", "6", "4"]
     expected_top_sequence.reverse()
     expected_sub_sequence = [
-        "False",
-        "True",
-        "True",
-        "False",
+        "Falso",
+        "Vero",
+        "Vero",
+        "Falso",
         "1",
         "2",
         "3",
@@ -898,7 +898,7 @@ def test_serialize_correction_one_copy(dummy_exam):
 
     item = next(correction)
     assert item.item_level == ItemLevel.top
-    assert "checker" in item.text
+    assert "correttore" in item.text
     assert "1/1" in item.text
 
 

@@ -7,9 +7,12 @@ import chardet
 
 
 def set_i18n():
-    # user application must use
-    # gettext.bindtextdomain("exam2pdf", localedir=application_locales)
-    trans = gettext.translation("exam2pdf", languages=["it"], fallback=True)
+    this_script_path = Path(__file__)
+    locale = this_script_path.parent / "locale"
+
+    trans = gettext.translation(
+        "exam2pdf", localedir=locale, languages=["it"], fallback=True
+    )
     return trans
 
 
