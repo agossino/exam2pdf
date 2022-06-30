@@ -53,8 +53,7 @@ def tmp_folders(tmp_path):
 
 @pytest.fixture
 def dummy_exam_questions_without_img(tmp_path, tmp_folders, dummy_exam):
-    """Only answers images are saved
-    """
+    """Only answers images are saved"""
     image_folder, image_tmp_folder = tmp_folders
 
     for file in (image_folder / "t1.jpg", image_folder / "t2.png"):

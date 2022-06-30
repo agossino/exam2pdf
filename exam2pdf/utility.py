@@ -25,16 +25,16 @@ class Exam2pdfException(Exception):
 
 class ItemLevel(Enum):
     """top level text
-       top level image
-           sub level text
-           sub level image
+    top level image
+        sub level text
+        sub level image
 
-           sub level test
+        sub level test
 
-       top level image
-           sub level text
+    top level image
+        sub level text
 
-           sub level image
+        sub level image
     """
 
     top = 0

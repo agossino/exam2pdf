@@ -6,8 +6,7 @@ from .utility import ItemLevel, Item
 
 class RLInterface:
     def __init__(self, input_generator: Iterator[Item]):
-        """This class print a two nesting level series of items in pdf.
-        """
+        """This class print a two nesting level series of items in pdf."""
         self._input = input_generator
 
     def build(self, output_file: Path, style: str = None, **kwargs) -> None:

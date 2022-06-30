@@ -24,8 +24,7 @@ _ = set_i18n().gettext
 
 
 class Answer:
-    """An answer with optional image.
-        """
+    """An answer with optional image."""
 
     def __init__(self, text: str = "", image: Path = Path()):
         self.text: str = text
@@ -40,8 +39,7 @@ class Answer:
 
     @text.setter
     def text(self, text: str) -> None:
-        """Text is the answer.
-        """
+        """Text is the answer."""
         if isinstance(text, str):
             self._text = text
         else:
@@ -160,8 +158,7 @@ class Question:
 
     @text.setter
     def text(self, text: str) -> None:
-        """Text is the question.
-        """
+        """Text is the question."""
         if isinstance(text, str):
             self._text = text
         else:
@@ -173,8 +170,7 @@ class Question:
 
     @image.setter
     def image(self, file_path: Path) -> None:
-        """Image cha help or can be the question itself.
-        """
+        """Image cha help or can be the question itself."""
         if isinstance(file_path, Path):
             self._image = file_path
         else:
@@ -186,8 +182,7 @@ class Question:
 
     @subject.setter
     def subject(self, name: str) -> None:
-        """The subject of the question.
-        """
+        """The subject of the question."""
         if isinstance(name, str):
             self._subject = name
         else:
@@ -199,8 +194,7 @@ class Question:
 
     @level.setter
     def level(self, value: int) -> None:
-        """The level of difficulty.
-        """
+        """The level of difficulty."""
         if isinstance(value, int):
             self._level = value
         else:
@@ -238,8 +232,7 @@ class Question:
 
     @correct_answer.setter
     def correct_answer(self, value) -> None:
-        """Set the given answer as the correct one.
-        """
+        """Set the given answer as the correct one."""
         if value in self._answers:
             self._correct_answer = value
         else:
@@ -254,8 +247,7 @@ class Question:
 
     @correct_index.setter
     def correct_index(self, value: int) -> None:
-        """Set the correct answer given its index.
-        """
+        """Set the correct answer given its index."""
         try:
             self.correct_answer = self._answers[value]
         except IndexError as index_error:
@@ -276,8 +268,7 @@ class Question:
             raise ValueError(f"no answer with letter {value}") from index_error
 
     def shuffle(self) -> None:
-        """Shuffle the answers.
-        """
+        """Shuffle the answers."""
         if self._correct_answer:
             shuffle(self._answers)
             pointer = self._answers.index(self._correct_answer)
@@ -391,8 +382,7 @@ class Question:
 
 
 class TrueFalseQuest(Question):
-    """True/False question.
-    """
+    """True/False question."""
 
     def __init__(self, *args):
         super().__init__(*args)
@@ -405,8 +395,7 @@ class TrueFalseQuest(Question):
 
     @correct_answer.setter
     def correct_answer(self, value) -> None:
-        """Set the given answer as the correct one.
-        """
+        """Set the given answer as the correct one."""
         if value in self._answers:
             self._correct_answer = value
         else:
@@ -421,8 +410,7 @@ class TrueFalseQuest(Question):
 
     @correct_option.setter
     def correct_option(self, value: bool) -> None:
-        """Set the correct answer according to the boolean
-        """
+        """Set the correct answer according to the boolean"""
         for answer in self.answers:
             if answer.boolean == value:
                 self.correct_answer = answer

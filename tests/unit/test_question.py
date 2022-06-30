@@ -8,8 +8,7 @@ from exam2pdf.utility import safe_int
 
 
 def test_answer_load_empty():
-    """test empty iterator
-    """
+    """test empty iterator"""
     a = exam2pdf.Answer()
     a._attr_load_sequence = ("A",)
     a._type_caster_sequence = (str,)
@@ -20,8 +19,7 @@ def test_answer_load_empty():
 
 
 def test_answer_load_one_item0():
-    """test iterator with one item
-    """
+    """test iterator with one item"""
     a = exam2pdf.Answer()
     a._attr_load_sequence = ("text",)
     a._type_caster_sequence = (str,)
@@ -54,7 +52,7 @@ def test_answer_load_one_item1():
 
 def test_answer_load_two_items0():
     """test iterator with two items,
-     one attribute; test last item left in the iterator
+    one attribute; test last item left in the iterator
     """
     a = exam2pdf.Answer()
     a._attr_load_sequence = ("text",)
@@ -69,8 +67,7 @@ def test_answer_load_two_items0():
 
 
 def test_answer_init_default():
-    """test default arguments
-    """
+    """test default arguments"""
     a = exam2pdf.Answer()
 
     assert a.text == ""
@@ -78,8 +75,7 @@ def test_answer_init_default():
 
 
 def test_answer_init():
-    """Test init assignment
-    """
+    """Test init assignment"""
     text = "text"
     image = Path("my_pic.jpg")
     a = exam2pdf.Answer(text, image)
@@ -89,8 +85,7 @@ def test_answer_init():
 
 
 def test_answer_init_wrong_test():
-    """Test wrong arguments
-    """
+    """Test wrong arguments"""
     image = Path()
 
     with pytest.raises(TypeError):
@@ -98,16 +93,14 @@ def test_answer_init_wrong_test():
 
 
 def test_answer_init_wrong_image():
-    """Test wrong arguments
-    """
+    """Test wrong arguments"""
     text = "text"
     with pytest.raises(TypeError):
         exam2pdf.Answer(image=text)
 
 
 def test_answer_attributes():
-    """Test sequence attributes
-    """
+    """Test sequence attributes"""
     a = exam2pdf.Answer()
     expected_attr_load_sequence = ("text", "image")
     expected_type_caster_sequence = (str, Path)
@@ -203,8 +196,7 @@ def test_truefalse_answer_attribute():
 
 
 def test_question_default():
-    """Test default arguments
-    """
+    """Test default arguments"""
     q = exam2pdf.Question()
     expected = ""
 
@@ -215,8 +207,7 @@ def test_question_default():
     "text, subject, image, level", [("text", "subject", Path(), 0)]
 )
 def test_question_init(text, subject, image, level):
-    """Test arguments assignments
-    """
+    """Test arguments assignments"""
     q = exam2pdf.Question(text, subject=subject, image=image, level=level)
 
     assert q.text == text
@@ -238,8 +229,7 @@ def test_question_init(text, subject, image, level):
     ],
 )
 def test_question_get(attribute, expected):
-    """Test default attribute values
-    """
+    """Test default attribute values"""
     text = "What's your name?"
     q = exam2pdf.Question(text)
 
@@ -264,8 +254,7 @@ def test_question_get_type_caster():
     ],
 )
 def test_question_set(attribute, expected):
-    """Test set right and wrong attribute
-    """
+    """Test set right and wrong attribute"""
     q = exam2pdf.Question()
     try:
         setattr(q, attribute, expected)
@@ -348,8 +337,7 @@ def test_question_answer_correct_false():
 
 
 def test_question_correct_answer_set():
-    """Test set correct answer
-    """
+    """Test set correct answer"""
     q = exam2pdf.Question("Who are you?")
     a1 = exam2pdf.Answer()
     a2 = exam2pdf.Answer()
@@ -362,8 +350,7 @@ def test_question_correct_answer_set():
 
 
 def test_question_correct_index_set():
-    """Test set correct answer index
-    """
+    """Test set correct answer index"""
     q = exam2pdf.Question("Who are you?")
     a1 = exam2pdf.Answer()
     a2 = exam2pdf.Answer()
@@ -376,8 +363,7 @@ def test_question_correct_index_set():
 
 
 def test_question_correct_answer_invalid():
-    """Test set invalid correct answer
-    """
+    """Test set invalid correct answer"""
     q = exam2pdf.Question("Who are you?")
     a1 = exam2pdf.Answer()
     a2 = exam2pdf.Answer()
@@ -389,8 +375,7 @@ def test_question_correct_answer_invalid():
 
 
 def test_question_correct_index_invalid():
-    """Test set invalid correct answer index
-    """
+    """Test set invalid correct answer index"""
     q = exam2pdf.Question("Who are you?")
     a1 = exam2pdf.Answer()
     a2 = exam2pdf.Answer()
@@ -417,8 +402,7 @@ A4 = exam2pdf.Answer()
 def test_question_set_correct(
     attribute_set, expected, attribute1_get, expected1
 ):
-    """Test correct set by answer and index
-    """
+    """Test correct set by answer and index"""
     q = exam2pdf.Question("Who are you?")
     q.add_answer(A1)
     q.add_answer(A2)
@@ -435,8 +419,7 @@ def test_question_set_correct(
 
 
 def test_question_add_path_parent0():
-    """Test whether not existing file path is added to Answer.image
-    """
+    """Test whether not existing file path is added to Answer.image"""
     path = Path("home/my_home/file.txt")
     quest = exam2pdf.Question("question text", image=Path())
     image_path = Path("image1.png")
@@ -473,8 +456,7 @@ def test_question_add_path_parent1(tmp_path):
 
 
 def test_question_load_empty():
-    """Empty iterator.
-    """
+    """Empty iterator."""
     test_tuple = ()
     quest = exam2pdf.Question()
     quest.load_sequentially(iter(test_tuple))
@@ -517,8 +499,7 @@ def test_question_load_full():
 
 
 def test_question_load_full_answer(monkeypatch):
-    """load a complete question and answer
-    """
+    """load a complete question and answer"""
 
     class MonkeyAnswer(exam2pdf.Answer):
         def __init__(self):
@@ -539,8 +520,7 @@ def test_question_load_full_answer(monkeypatch):
 
 
 def test_question_load_two_answer(monkeypatch):
-    """load a complete question and two answers
-    """
+    """load a complete question and two answers"""
 
     class MonkeyAnswer(exam2pdf.Answer):
         def __init__(self):
@@ -563,8 +543,7 @@ def test_question_load_two_answer(monkeypatch):
 
 
 def test_question_print():
-    """test __str__ method
-    """
+    """test __str__ method"""
     quest = exam2pdf.Question()
     quest_text = "Text"
     quest_subject = "Subject"
@@ -580,8 +559,7 @@ def test_question_print():
 
 
 def test_question_init_empty():
-    """test init with no answer
-    """
+    """test init with no answer"""
     q = exam2pdf.Question()
 
     assert q.text == ""
@@ -591,8 +569,7 @@ def test_question_init_empty():
 
 
 def test_question_init_all_args():
-    """test init with no answer
-    """
+    """test init with no answer"""
     text, subject, image, level = ("q text", "q subject", Path("image.png"), 2)
     q = exam2pdf.Question(text, subject, image, level)
 
@@ -603,8 +580,7 @@ def test_question_init_all_args():
 
 
 def test_question_add_one_answer():
-    """Test add answer
-    """
+    """Test add answer"""
     q = exam2pdf.Question("Who are you?")
     a1 = exam2pdf.Answer("That's me.")
     q.add_answer(a1)
@@ -615,8 +591,7 @@ def test_question_add_one_answer():
 
 
 def test_question_add_two_answers():
-    """Test add answer
-    """
+    """Test add answer"""
     q = exam2pdf.Question("Who are you?")
     a1 = exam2pdf.Answer("That's me.")
     a2 = exam2pdf.Answer("That's you.")
@@ -629,8 +604,7 @@ def test_question_add_two_answers():
 
 
 def test_question_correct_option():
-    """Test add answer
-    """
+    """Test add answer"""
     q = exam2pdf.Question("Who are you?")
     a1 = exam2pdf.Answer("That's me.")
     a2 = exam2pdf.Answer("That's you.")
@@ -641,8 +615,7 @@ def test_question_correct_option():
 
 
 def test_question_shuffle_one_answer():
-    """Test shuffle with one answer added
-    """
+    """Test shuffle with one answer added"""
     q = exam2pdf.Question("Who are you?")
     a1 = exam2pdf.Answer("That's me.")
     q.add_answer(a1)
@@ -655,8 +628,7 @@ def test_question_shuffle_one_answer():
 
 
 def test_question_shuffle_more_answers():
-    """Test shuffle with more answers added
-    """
+    """Test shuffle with more answers added"""
     q = exam2pdf.Question("Who are you?")
     a1 = exam2pdf.Answer("That's me.")
     a2 = exam2pdf.Answer("That's not me.")
@@ -676,8 +648,7 @@ def test_question_shuffle_more_answers():
 
 
 def test_question_load_two_answers():
-    """load question and two answers.
-    """
+    """load question and two answers."""
     tupl = ("t", "s", "i", 1, "a1", "ai1", "a", "ai2")
     quest = exam2pdf.Question()
     quest.load_sequentially(iter(tupl))
@@ -758,8 +729,7 @@ def test_truefalse_question_init_emtpy():
 
 
 def test_truefalse_question_init_full():
-    """test init with no answer
-    """
+    """test init with no answer"""
     text, subject, image, level = ("q text", "q subject", Path("image.png"), 2)
     quest = exam2pdf.TrueFalseQuest(text, subject, image, level)
 
@@ -770,8 +740,7 @@ def test_truefalse_question_init_full():
 
 
 def test_truefalse_quest_add_one_answer():
-    """test add an answer
-    """
+    """test add an answer"""
     answer = exam2pdf.TrueFalseAnswer(True)
     quest = exam2pdf.TrueFalseQuest()
     quest.add_answer(answer)
@@ -783,8 +752,7 @@ def test_truefalse_quest_add_one_answer():
 
 
 def test_truefalse_quest_add_two_answers():
-    """test add 2 answers
-    """
+    """test add 2 answers"""
     true_answer = exam2pdf.TrueFalseAnswer(True)
     false_answer = exam2pdf.TrueFalseAnswer(False)
     quest = exam2pdf.TrueFalseQuest()
@@ -797,8 +765,7 @@ def test_truefalse_quest_add_two_answers():
 
 
 def test_truefalse_question_add_two_true():
-    """test add true answers
-    """
+    """test add true answers"""
     true_answer_1 = exam2pdf.TrueFalseAnswer(True)
     true_answer_2 = exam2pdf.TrueFalseAnswer(True)
     quest = exam2pdf.TrueFalseQuest()
@@ -809,8 +776,7 @@ def test_truefalse_question_add_two_true():
 
 
 def test_truefalse_question_add_answers_correct_set():
-    """test add 2 answer
-    """
+    """test add 2 answer"""
     true_answer = exam2pdf.TrueFalseAnswer(True)
     false_answer = exam2pdf.TrueFalseAnswer(False)
     quest = exam2pdf.TrueFalseQuest()
@@ -821,8 +787,7 @@ def test_truefalse_question_add_answers_correct_set():
 
 
 def test_truefalse_question_add_three_answers():
-    """test add 3 answer ... maybe redundant
-    """
+    """test add 3 answer ... maybe redundant"""
     true_answer_1 = exam2pdf.TrueFalseAnswer(True)
     false_answer = exam2pdf.TrueFalseAnswer(False)
     true_answer_2 = exam2pdf.TrueFalseAnswer(True)
@@ -855,8 +820,7 @@ def test_truefalse_question_wrong_correct_answer_set():
 
 
 def test_truefalse_question_shuffle_empty():
-    """test shuffle without answer
-    """
+    """test shuffle without answer"""
     quest = exam2pdf.TrueFalseQuest()
 
     quest.shuffle()
@@ -865,8 +829,7 @@ def test_truefalse_question_shuffle_empty():
 
 
 def test_truefalse_question_shuffle():
-    """test shuffle for true false question
-    """
+    """test shuffle for true false question"""
     false_answer = exam2pdf.TrueFalseAnswer(False)
     true_answer = exam2pdf.TrueFalseAnswer(True)
     quest = exam2pdf.TrueFalseQuest()
@@ -881,8 +844,7 @@ def test_truefalse_question_shuffle():
 
 
 def test_truefalse_question_load0():
-    """load question and two answers.
-    """
+    """load question and two answers."""
     tupl = ("t", "s", "i", 1, "1", "image", "", "")
     quest = exam2pdf.TrueFalseQuest()
     quest.load_sequentially(iter(tupl))

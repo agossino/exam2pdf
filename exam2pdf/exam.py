@@ -34,8 +34,7 @@ ngettext = set_i18n().ngettext
 
 
 class Exam:
-    """Exam is a sequence of Questions managed as a whole.
-    """
+    """Exam is a sequence of Questions managed as a whole."""
 
     def __init__(self, *args: Question):
         self._questions = list()
@@ -99,8 +98,7 @@ class Exam:
 
     @property
     def show_up(self) -> Tuple[str, ...]:
-        """Return the text to be showed up along in the question text.
-        """
+        """Return the text to be showed up along in the question text."""
         return self._show_up
 
     @show_up.setter
@@ -149,8 +147,7 @@ class Exam:
         self._print_shuffled_questions = bool(value)
 
     def add_question(self, question: Question) -> None:
-        """Add one question to the sequence.
-        """
+        """Add one question to the sequence."""
         self._questions.append(question)
 
     def add_path_parent(self, file_path: Path):
@@ -318,8 +315,7 @@ class Exam:
             raise Exam2pdfException(message)
 
     def print(self, exam_file_name: Path, checker_file_name: Path) -> None:
-        """Print in PDF all the questions and correction
-        """
+        """Print in PDF all the questions and correction"""
         self.print_exam(exam_file_name)
 
         self.print_checker(checker_file_name)

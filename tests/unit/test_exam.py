@@ -98,8 +98,7 @@ def test_exam_show_up2():
 
 
 def test_exam_add_path_parent1(tmp_path):
-    """test with a file path
-    """
+    """test with a file path"""
     image = Path("images/image.png")
     file_path = tmp_path / "A.txt"
     file_path.touch()
@@ -141,8 +140,7 @@ def test_exam_add_path_parent2(tmp_path):
 
 
 def test_exam_load0():
-    """test empty iterable
-    """
+    """test empty iterable"""
     ex = exam2pdf.Exam()
     ex.load(iter(()))
 
@@ -214,8 +212,7 @@ def test_exam_load2():
 
 
 def test_exam_load3():
-    """test setting _attribute_selector
-    """
+    """test setting _attribute_selector"""
     data = (
         dict(
             [
@@ -263,8 +260,7 @@ def test_exam_load3():
 
 
 def test_exam_load4():
-    """test setting _attribute_selector
-    """
+    """test setting _attribute_selector"""
     data = (
         dict([("text", "T"), ("subject", "S"), ("XXX level", 2), ("void", "")]),
     )
