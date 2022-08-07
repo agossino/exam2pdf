@@ -2,7 +2,7 @@ from dataclasses import dataclass, field, replace
 import logging
 from pathlib import Path
 import re
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from reportlab import platypus
 from reportlab.lib.styles import ParagraphStyle
@@ -25,15 +25,28 @@ from .rl_features import XLine, mtoe_doc_ending
 NON_BREAK_SP = "<div>&nbsp;</div>"
 
 
-def get_std_aspect_image(file_name: Path, size: str = "x1"):
-    """Return Image with original aspect and given width."""
+def get_image_size(file_name: Path) -> Tuple[int, int]:
     try:
-        image_reader = utils.ImageReader(str(file_name))
+        image_reader = utils.ImageReader(file_name)
     except OSError:
         logging.critical("OS Error reading %s", file_name)
         raise
 
-    orig_width, orig_height = image_reader.getSize()
+    return image_reader.getSize()
+
+
+def get_RL_image(
+    file_name: Path,
+    width: Optional[float] = None,
+    height: Optional[float] = None,
+) -> platypus.Image:
+    return platypus.Image(file_name, width=width, height=height)
+
+
+def get_std_aspect_image(file_name: Path, size: str = "x1"):
+
+    """Return Image with original aspect and given width."""
+    orig_width, orig_height = get_image_size(file_name)
     aspect = orig_height / float(orig_width)
 
     pattern = re.compile(
@@ -44,22 +57,22 @@ def get_std_aspect_image(file_name: Path, size: str = "x1"):
     if result is not None:
         if result.groups()[0].lower() in ("w", "width"):
             width = float(result.groups()[1]) * mm
-            return platypus.Image(
-                str(file_name),
+            return get_RL_image(
+                Path(file_name),
                 width=width,
                 height=(width * aspect),
             )
         elif result.groups()[0].lower() in ("h", "height"):
             height = float(result.groups()[1]) * mm
-            return platypus.Image(
-                str(file_name),
+            return get_RL_image(
+                Path(file_name),
                 width=height / aspect,
                 height=height,
             )
         elif result.groups()[0].lower() == "x":
             factor = float(result.groups()[1])
-            return platypus.Image(
-                str(file_name),
+            return get_RL_image(
+                Path(file_name),
                 width=orig_width * factor,
                 height=orig_height * factor,
             )
