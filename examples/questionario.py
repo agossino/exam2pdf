@@ -22,4 +22,4 @@ q3.answers = (e2p.Answer("reply a"),
 
 exam = e2p.Exam(q1, q2, q3)
 
-exam.print_exam(question_file, heading="ID Corso: ______________________")
+exam.print_exam(question_file)

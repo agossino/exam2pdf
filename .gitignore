@@ -118,3 +118,6 @@ examples/
 
 # pycharm
 .idea/
+
+# visual Studio Code
+.vscode/
