@@ -824,7 +824,8 @@ def test_serialize_assignment_shuffle_sub(mix_dummy_exam):
 def test_serialize_assignment_shuffle_top(mix_dummy_exam):
     """GIVEN an Exam with mixed questions
     WHEN exam is serialized with questions shuffled (top item), but answers not
-    THEN questions are found shuffled and answers, in the shuffled questions, in original sequence"""
+    THEN questions are found shuffled and answers, in the shuffled questions, in original sequence
+    """
     ex = mix_dummy_exam
     serial = SerializeExam(ex, shuffle_item=True)
     random.seed(0)

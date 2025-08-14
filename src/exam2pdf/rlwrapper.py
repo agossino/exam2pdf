@@ -44,7 +44,6 @@ def get_RL_image(
 
 
 def get_std_aspect_image(file_name: Path, size: str = "x1"):
-
     """Return Image with original aspect and given width."""
     orig_width, orig_height = get_image_size(file_name)
     aspect = orig_height / float(orig_width)
